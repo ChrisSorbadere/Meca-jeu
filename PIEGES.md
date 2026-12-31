@@ -1,6 +1,7 @@
 # PIEGES — Constructeur de Rails (Meca-jeu)
 
 ## À retenir
+- [2026-12-31] Icônes : ne jamais les changer sans l'accord de Chris — Faire plutôt : proposer, ou partir de l'image qu'il fournit (actuelle : locomotive jouet rouge et verte détourée, fond #ebe7dd, aussi sur l'écran de démarrage).
 (10 lignes max, les plus importantes en haut)
 - [2026-12-31] Style « jouet en bois » choisi par Chris (voir DESIGN.md) — Faire plutôt : toute nouvelle pièce visuelle dans ce style, via les variables `--c-*`.
 - [2026-12-31] APK (Capacitor embarqué) + version web à la racine : `tools/web.mjs` recopie l'appli dans `www/` — Faire plutôt : à chaque version, incrémenter ensemble `MECA_VERSION` (index.html), `version.json`, `package.json` et `CACHE` (sw.js) ; « natif » de version.json au plus bas (1).

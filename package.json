@@ -1,6 +1,6 @@
 {
   "name": "meca-jeu",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "private": true,
   "description": "Constructeur de Rails — jeu de pose de rails (APK Capacitor + PWA)",
   "scripts": {

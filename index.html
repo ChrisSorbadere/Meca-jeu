@@ -83,7 +83,7 @@
   .cell.fixed svg{filter:brightness(.82) saturate(.8)}
   .cell.fixed::after{content:'';position:absolute;right:2px;bottom:2px;width:5px;height:5px;border-radius:50%;
     background:#c9d2e3;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
-  #home-btn,#snd-btn{background:none;font-size:18px;padding:2px 6px;vertical-align:middle}
+  #home-btn,#snd-btn,#mus-btn{background:none;font-size:18px;padding:2px 6px;vertical-align:middle}
   .cell.drag-path{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
   .cell.drag-path svg{opacity:.85}
   .cell.drag-erase{box-shadow:inset 0 0 0 2px var(--accent);filter:saturate(.4)}
@@ -327,10 +327,10 @@
     padding:8px 12px;box-shadow:0 4px 0 var(--c-ombre);display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;max-width:420px;justify-content:center}
   h1 .car{display:none}
   #scen-label{width:100%;text-align:center;color:var(--c-encre2);font-size:12px}
-  #home-btn,#snd-btn{background:var(--c-jaune);border-radius:12px;width:40px;height:40px;padding:0;display:inline-grid;place-items:center;
+  #home-btn,#snd-btn,#mus-btn{background:var(--c-jaune);border-radius:12px;width:40px;height:40px;padding:0;display:inline-grid;place-items:center;
     box-shadow:0 3px 0 var(--c-jaune-o);color:var(--c-encre)}
   svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;flex:none}
-  #home-btn svg.i,#snd-btn svg.i{width:21px;height:21px}
+  #home-btn svg.i,#snd-btn svg.i,#mus-btn svg.i{width:21px;height:21px}
   button{font-family:var(--f-jeu);font-weight:600;color:var(--c-encre);background:var(--c-creme);border-radius:14px;
     box-shadow:0 3px 0 var(--c-ombre);transition:transform var(--duree) ease-out,box-shadow var(--duree) ease-out}
   button:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 var(--c-ombre)}
@@ -472,12 +472,57 @@
   .ch-carte[data-amb="desert"]{background:#f0d29b}
   .ch-carte .ch-title{color:var(--c-encre);margin-bottom:8px}
   .ch-carte .lv-row{position:relative}
-  .ch-carte .lv-row::before{content:"";position:absolute;left:12%;right:var(--fin,12%);top:50%;height:8px;margin-top:-4px;border-radius:4px;
+  .ch-carte .lv-row::before{content:"";position:absolute;left:var(--deb,12%);right:var(--fin,12%);top:50%;height:8px;margin-top:-4px;border-radius:4px;
     background:repeating-linear-gradient(90deg,#8a5a2b 0 3px,transparent 3px 9px),linear-gradient(#c8955a,#c8955a) center/100% 4px no-repeat}
   .ch-carte .lv-btn{position:relative;box-shadow:0 2px 0 rgba(0,0,0,.12)}
   .ch-carte .lv-btn:disabled{opacity:1;background:#ece3d3;color:#9a8a76}
   .ch-carte .lv-btn:disabled small,.ch-carte .lv-btn:disabled .st{opacity:.55}
+  /* --- créateur de niveaux --- */
+  .create-btn{width:100%;display:flex;flex-direction:column;gap:3px;align-items:center;font-size:15px;padding:10px;margin-top:8px;
+    background:#fffaf0;color:var(--c-encre);font-weight:700;box-shadow:0 4px 0 #d9c39a;border-radius:16px}
+  .create-btn span{display:inline-flex;align-items:center;gap:6px}.create-btn small{font-size:11px;font-weight:normal;color:var(--c-encre2)}
+  .emodal{max-height:92vh;overflow-y:auto}
+  .ed-tabs{display:flex;gap:6px;margin-bottom:8px}
+  .ed-tabs button{flex:1;padding:8px;font-size:13px;background:#efe3cc;color:var(--c-encre);box-shadow:none}
+  .ed-tabs button.active{background:var(--c-jaune);box-shadow:0 3px 0 var(--c-jaune-o)}
+  .ed-pane{display:flex;flex-direction:column;gap:8px}
+  .ed-pane[hidden]{display:none}
+  #ed-title,#ed-link{width:100%;padding:9px;border-radius:10px;border:2px solid #d9c39a;background:#fffaf0;color:var(--c-encre);font:inherit;font-size:14px}
+  .ed-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--c-encre)}
+  .ed-row b{min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
+  .ed-row button{width:40px;height:40px;min-height:40px;padding:0;font-size:18px;border-radius:10px;background:#efe3cc;color:var(--c-encre);box-shadow:none}
+  .ed-row .ed-mini{width:auto;padding:0 12px;font-size:12px;margin-left:auto}
+  #ed-brow{display:inline-flex;align-items:center;gap:6px;margin-left:8px}#ed-brow[hidden]{display:none}
+  .ed-lab{font-size:12px;font-weight:700;color:var(--c-encre)}
+  .ed-brushes{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+  .eb{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 1px;min-height:48px;background:#fffaf0;color:var(--c-encre);
+    border:2px solid transparent;border-radius:10px;box-shadow:none}
+  .eb.active{border-color:var(--c-vert);background:#e6f3e1}
+  .eb small{font-size:9px;line-height:1}
+  .eb .ec{width:26px;height:26px;border-radius:5px;background:#cfe3a3;display:grid;place-items:center;overflow:hidden}
+  .ed-grid{display:grid;gap:1px;background:#8a5a2b;border:5px solid #b07a40;border-radius:12px;touch-action:none;user-select:none}
+  .ed-grid .ec{aspect-ratio:1;background:var(--ed-t,#c6e09a);position:relative;display:grid;place-items:center;overflow:hidden}
+  .ed-grid[data-amb="automne"]{--ed-t:#bcc56b}.ed-grid[data-amb="hiver"]{--ed-t:#eaf2f7}.ed-grid[data-amb="desert"]{--ed-t:#ecca8c}.ed-grid[data-amb="nuit"]{--ed-t:#3d5378}
+  .eb .ec.eau,.ed-grid .ec.eau{background:#5bb8ec}
+  .ec svg{width:100%;height:100%}
+  .ec-w{display:grid;place-items:center;width:100%;height:100%}.ec-w svg{width:80%;height:80%}
+  .ec-st{font:700 11px/1 Fredoka,sans-serif;color:#fff;background:var(--st);border-radius:6px;padding:3px 4px}
+  .ec-st.dark{color:#3a2a10}
+  .ed-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{padding:7px 10px;min-height:36px;font-size:12px;border-radius:18px;background:#efe3cc;color:var(--c-encre);box-shadow:none;border:2px solid transparent}
+  .chip.active{background:#e6f3e1;border-color:var(--c-vert)}
+  .ed-msg{font-size:12px;color:#b3261e;min-height:15px;font-weight:700}
+  .ico-btn{width:40px;min-height:40px;padding:0;display:grid;place-items:center;flex:none}
+  .ico-btn svg.i{width:18px;height:18px}
+  .m-btn svg.i{width:14px;height:14px;vertical-align:-2px}
   /* --- ambiances des chapitres --- */
+  body[data-amb="nuit"]{--c-tapis:#3d5378;--c-tapis2:#34496b}
+  body[data-amb="nuit"] .cell{background-image:radial-gradient(rgba(255,255,255,.22) .8px,transparent 1.4px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08)}
+  .ch-carte[data-amb="nuit"]{background:#c9d3ea}
+  .cell .retard{position:absolute;right:1px;top:1px;z-index:6;display:flex;align-items:center;gap:1px;background:#fffaf0;border-radius:8px;
+    padding:0 3px 0 1px;font:700 10px/14px Fredoka,sans-serif;color:#4a2c0d;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .cell .retard svg{width:11px;height:11px}
+
   body[data-amb="automne"]{--c-tapis:#bcc56b;--c-tapis2:#b0b960}
   body[data-amb="hiver"]{--c-tapis:#eaf2f7;--c-tapis2:#dde8ef}
   body[data-amb="hiver"] .cell{background-image:radial-gradient(rgba(120,160,190,.28) 1px,transparent 1.6px);box-shadow:inset 0 0 0 .5px rgba(110,150,180,.2)}
@@ -516,7 +561,7 @@
 </style>
 </head>
 <body>
-  <h1>Constructeur de Rails <button id="home-btn" title="Accueil" aria-label="Accueil"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></button><button id="snd-btn" title="Son" aria-label="Son"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg></button><span id="scen-label"></span></h1>
+  <h1>Constructeur de Rails <button id="home-btn" title="Accueil" aria-label="Accueil"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></button><button id="snd-btn" title="Son" aria-label="Son"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg></button><button id="mus-btn" title="Musique" aria-label="Musique"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" /> <circle cx="6" cy="18" r="3" /> <circle cx="18" cy="16" r="3" /></svg></button><span id="scen-label"></span></h1>
 
   <div class="board-wrap">
     <div id="board"></div>
@@ -527,7 +572,7 @@
       <div class="m-head"><b id="m-title"></b><span id="m-count"></span></div>
       <div id="m-text" class="m-text"></div>
       <div class="m-foot"><button id="m-hint-btn" class="m-btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></svg> Indice</button>
-        <span id="m-hint" class="m-hint" hidden></span></div>
+        <button id="m-edit-btn" class="m-btn" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></svg> Modifier</button><span id="m-hint" class="m-hint" hidden></span></div>
     </div>
     <div class="palette" id="palette"></div>
     <div class="play-row">
@@ -599,6 +644,34 @@
     </div>
   </div>
 
+
+  <!-- Créateur de niveaux -->
+  <div class="modal-bg" id="editor">
+    <div class="modal emodal">
+      <div class="modal-header"><h3 class="ttl"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></svg> Créer un niveau</h3><button class="close-x" id="ed-close" aria-label="Fermer">✕</button></div>
+      <div class="ed-tabs"><button data-tab="edit" class="active">Atelier</button><button data-tab="list">Mes niveaux</button></div>
+      <div id="ed-edit" class="ed-pane">
+        <input type="text" id="ed-title" maxlength="30" placeholder="Nom du niveau" aria-label="Nom du niveau">
+        <div class="ed-row"><span>Taille</span><button data-step="R:-1" aria-label="moins">−</button><b id="ed-R"></b><button data-step="R:1" aria-label="plus">+</button><span>×</span><button data-step="C:-1" aria-label="moins">−</button><b id="ed-C"></b><button data-step="C:1" aria-label="plus">+</button>
+          <button id="ed-clear" class="ed-mini">Vider</button></div>
+        <div id="ed-brushes" class="ed-brushes"></div>
+        <div id="ed-grid" class="ed-grid"></div>
+        <div class="ed-lab">Tuiles disponibles</div><div id="ed-tiles" class="ed-chips"></div>
+        <div class="ed-row"><span>Wagons</span><button data-step="w:-1" aria-label="moins">−</button><b id="ed-w"></b><button data-step="w:1" aria-label="plus">+</button>
+          <span id="ed-brow"><span>Ponts</span><button data-step="b:-1" aria-label="moins">−</button><b id="ed-b"></b><button data-step="b:1" aria-label="plus">+</button></span></div>
+        <div class="ed-row"><span>Départ retardé : A2</span><button data-step="d2:-1" aria-label="moins">−</button><b id="ed-d2"></b><button data-step="d2:1" aria-label="plus">+</button><span>A3</span><button data-step="d3:-1" aria-label="moins">−</button><b id="ed-d3"></b><button data-step="d3:1" aria-label="plus">+</button></div>
+        <div class="ed-lab">Décor</div><div id="ed-amb" class="ed-chips"></div>
+        <div id="ed-msg" class="ed-msg" role="alert"></div>
+        <button id="ed-try" class="btn-go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg> Essayer mon niveau</button>
+      </div>
+      <div id="ed-list" class="ed-pane" hidden>
+        <div id="ed-perso" class="saves-list"></div>
+        <div class="ed-lab">Tu as reçu un lien ? Colle-le ici :</div>
+        <div class="save-row"><input type="text" id="ed-link" placeholder="https://…#n=…" aria-label="Lien de niveau"><button id="ed-open">Ouvrir</button></div>
+        <div id="ed-link-msg" class="ed-msg"></div>
+      </div>
+    </div>
+  </div>
   <!-- Résultat d'une course réussie -->
   <div class="modal-bg" id="result">
     <div class="modal rmodal">
@@ -615,6 +688,7 @@
       <h3 class="w-title"><span id="w-logo"></span>Constructeur de Rails</h3>
       <button id="w-adv" class="adv-btn"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /> <path d="M15 5.764v15" /> <path d="M9 3.236v15" /></svg> Aventure</span><small id="adv-info"></small></button>
       <button id="w-daily" class="daily-btn"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></svg> Défi du jour</span><small id="daily-info"></small></button>
+      <button id="w-create" class="create-btn"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></svg> Créer un niveau</span><small>Dessine ta carte et envoie-la à quelqu’un</small></button>
       <p class="wsub">Ou partie libre, choisis ton scénario :</p>
       <div class="scen active" data-sc="classic">
         <span class="scen-ico" data-ico="classic"></span>
@@ -644,8 +718,8 @@
   </div>
 
 <script src="capacitor.js"></script>
-<script>window.ICO={"house": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" /></svg>", "volume-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" /></svg>", "volume-x": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z\" /> <path d=\"m16.5 14.5 5-5\" /> <path d=\"m16.5 9.5 5 5\" /></svg>", "undo-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" /></svg>", "map": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\" /> <path d=\"M15 5.764v15\" /> <path d=\"M9 3.236v15\" /></svg>", "eraser": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21\" /> <path d=\"m5.082 11.09 8.828 8.828\" /></svg>", "trash-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" /></svg>", "save": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" /></svg>", "play": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" /></svg>", "pause": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /> <rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /></svg>", "square": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /></svg>", "dices": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect width=\"12\" height=\"12\" x=\"2\" y=\"10\" rx=\"2\" ry=\"2\" /> <path d=\"m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6\" /> <path d=\"M6 18h.01\" /> <path d=\"M10 14h.01\" /> <path d=\"M15 6h.01\" /> <path d=\"M18 9h.01\" /></svg>", "circle-help": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" /></svg>", "refresh-cw": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" /></svg>", "lightbulb": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" /></svg>", "x": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /></svg>", "lock": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" /></svg>", "chevron-right": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"m9 18 6-6-6-6\" /></svg>", "rotate-ccw": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /></svg>", "snail": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 13a6 6 0 1 0 12 0 4 4 0 1 0-8 0 2 2 0 0 0 4 0\" /> <circle cx=\"10\" cy=\"13\" r=\"8\" /> <path d=\"M2 21h12c4.4 0 8-3.6 8-8V7a2 2 0 1 0-4 0v6\" /> <path d=\"m18 3 1.1 2.2\" /> <path d=\"m22 3-1.1 2.2\" /></svg>", "rabbit": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 16a3 3 0 0 1 2.24 5\" /> <path d=\"M18 12h.01\" /> <path d=\"M18 21h-8a4 4 0 0 1-4-4 7 7 0 0 1 7-7h.2L9.6 6.4a1 1 0 1 1 2.8-2.8L15.8 7h.2c3.3 0 6 2.7 6 6v1a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3\" /> <path d=\"M20 8.54V4a2 2 0 1 0-4 0v3\" /> <path d=\"M7.612 12.524a3 3 0 1 0-1.6 4.3\" /></svg>", "train-front": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /> <path d=\"m9 15-1-1\" /> <path d=\"m15 15 1-1\" /> <path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /> <path d=\"m8 19-2 3\" /> <path d=\"m16 19 2 3\" /></svg>", "train-track": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 17 17 2\" /> <path d=\"m2 14 8 8\" /> <path d=\"m5 11 8 8\" /> <path d=\"m8 8 8 8\" /> <path d=\"m11 5 8 8\" /> <path d=\"m14 2 8 8\" /> <path d=\"M7 22 22 7\" /></svg>", "flag": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\" /></svg>", "calendar-days": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" /></svg>", "waves": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" /></svg>", "map-pin": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" /></svg>"};</script>
-<script>window.MECA_VERSION='2.4.0';</script>
+<script>window.ICO={"pencil": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" /></svg>", "share-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" /></svg>", "music": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18V5l12-2v13\" /> <circle cx=\"6\" cy=\"18\" r=\"3\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" /></svg>", "music-off": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18V5l12-2v13\" /> <circle cx=\"6\" cy=\"18\" r=\"3\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" /> <path d=\"M2 2l20 20\" /></svg>", "house": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" /></svg>", "volume-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" /></svg>", "volume-x": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z\" /> <path d=\"m16.5 14.5 5-5\" /> <path d=\"m16.5 9.5 5 5\" /></svg>", "undo-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" /></svg>", "map": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\" /> <path d=\"M15 5.764v15\" /> <path d=\"M9 3.236v15\" /></svg>", "eraser": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21\" /> <path d=\"m5.082 11.09 8.828 8.828\" /></svg>", "trash-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" /></svg>", "save": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" /></svg>", "play": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" /></svg>", "pause": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /> <rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /></svg>", "square": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /></svg>", "dices": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect width=\"12\" height=\"12\" x=\"2\" y=\"10\" rx=\"2\" ry=\"2\" /> <path d=\"m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6\" /> <path d=\"M6 18h.01\" /> <path d=\"M10 14h.01\" /> <path d=\"M15 6h.01\" /> <path d=\"M18 9h.01\" /></svg>", "circle-help": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" /></svg>", "refresh-cw": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" /></svg>", "lightbulb": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" /></svg>", "x": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /></svg>", "lock": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" /></svg>", "chevron-right": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"m9 18 6-6-6-6\" /></svg>", "rotate-ccw": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /></svg>", "snail": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 13a6 6 0 1 0 12 0 4 4 0 1 0-8 0 2 2 0 0 0 4 0\" /> <circle cx=\"10\" cy=\"13\" r=\"8\" /> <path d=\"M2 21h12c4.4 0 8-3.6 8-8V7a2 2 0 1 0-4 0v6\" /> <path d=\"m18 3 1.1 2.2\" /> <path d=\"m22 3-1.1 2.2\" /></svg>", "rabbit": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 16a3 3 0 0 1 2.24 5\" /> <path d=\"M18 12h.01\" /> <path d=\"M18 21h-8a4 4 0 0 1-4-4 7 7 0 0 1 7-7h.2L9.6 6.4a1 1 0 1 1 2.8-2.8L15.8 7h.2c3.3 0 6 2.7 6 6v1a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3\" /> <path d=\"M20 8.54V4a2 2 0 1 0-4 0v3\" /> <path d=\"M7.612 12.524a3 3 0 1 0-1.6 4.3\" /></svg>", "train-front": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /> <path d=\"m9 15-1-1\" /> <path d=\"m15 15 1-1\" /> <path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /> <path d=\"m8 19-2 3\" /> <path d=\"m16 19 2 3\" /></svg>", "train-track": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 17 17 2\" /> <path d=\"m2 14 8 8\" /> <path d=\"m5 11 8 8\" /> <path d=\"m8 8 8 8\" /> <path d=\"m11 5 8 8\" /> <path d=\"m14 2 8 8\" /> <path d=\"M7 22 22 7\" /></svg>", "flag": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\" /></svg>", "calendar-days": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" /></svg>", "waves": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" /></svg>", "map-pin": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" /></svg>"};</script>
+<script>window.MECA_VERSION='2.5.0';</script>
 <script>
 (function(){
   const VERSION=window.MECA_VERSION;
@@ -720,13 +794,18 @@
       get on(){return on;},
       set on(v){on=v;try{localStorage.setItem('meca-sound',v?'1':'0');}catch(e){}},
       unlock(){ac();},
-      place(){pi=(pi+1+Math.floor(Math.random()*2))%PENTA.length;tone(PENTA[pi],.09,'triangle',.09);},
-      rotate(){tone(880,.05,'triangle',.07);tone(1175,.05,'triangle',.05,.04);},
+      // « clac » de rail en bois : un petit choc sec + une note de la gamme
+      place(){pi=(pi+1+Math.floor(Math.random()*2))%PENTA.length;noise(.035,.16,1900,'bandpass');tone(PENTA[pi]/2,.08,'sine',.08);},
+      rotate(){noise(.025,.12,2600,'bandpass');noise(.025,.1,2200,'bandpass',.07);},
       erase(){noise(.12,.12,2500,'highpass');},
       error(){tone(170,.18,'sawtooth',.05);},
       sw(){tone(1500,.03,'square',.035);tone(950,.05,'square',.03,.04);},
-      whistle(){tone(740,.6,'triangle',.07,0,760);tone(932,.6,'triangle',.05,0,955);tone(740,.25,'triangle',.06,.7);},
-      chug(){noise(.06,.04,850,'bandpass');},
+      // sifflet à deux tons, puis « tchou-tchou » de vapeur
+      whistle(){tone(740,.5,'triangle',.07,0,760);tone(932,.5,'triangle',.05,0,955);tone(740,.22,'triangle',.06,.6);
+        [0,.22,.9,1.12].forEach(w=>noise(.16,.09,1200,'bandpass',w+.2));},
+      // ta-tac des roues sur les joints de rail
+      chug(){noise(.03,.05,1500,'bandpass');noise(.03,.04,1300,'bandpass',.09);},
+      arrive(){tone(1319,.5,'sine',.06);tone(1760,.6,'sine',.04,.12);},
       clong(){tone(660,.45,'triangle',.12);tone(990,.3,'sine',.06,.02);},
       boom(big){noise(big?1.1:.7,big?.45:.3,500,'lowpass');tone(90,big?.8:.5,'sine',.3,0,30);},
       deadend(){tone(440,.12,'square',.04);tone(330,.2,'square',.04,.14);},
@@ -900,15 +979,36 @@
     {id:'4-3',ch:3,title:'Heure de pointe',trains:3,wagons:1,par:24,tiles:['straight','turn','cross'],
      intro:'Trois trains, deux croisements. À toi de trouver le bon décalage pour que personne ne se percute.',
      hint:'Lance d\u2019abord tout droit et observe où ça coince. Un crochet du train rouge entre les deux croisements suffit.',
-     map:['..2..3..','........','.^....^.','........','1......a','........','.^....^.','..b..c..']}
+     map:['..2..3..','........','.^....^.','........','1......a','........','.^....^.','..b..c..']},
+    {id:'5-1',ch:4,title:'Le Y',trains:2,wagons:1,par:28,tiles:['straight','turn','ycurve'],
+     intro:'Pas de croisement ici ! Le <b>Y</b> réunit deux voies en une, puis les sépare : le 1er train qui y entre par le pied suit la <b>flèche verte</b>.',
+     hint:'Un Y pour réunir les deux trains, une voie commune, un Y pour les séparer. Le bleu doit passer en premier : retarde le rouge.',
+     map:['1...TT..b','.T..TT...','........T','.........','........T','.T..TT...','2...TT..a']},
+    {id:'5-2',ch:4,title:'La double courbe',trains:2,wagons:2,par:13,tiles:['straight','turn','dcurve'],
+     intro:'Les deux trains doivent tourner dans <b>la même case</b>. La <b>double courbe</b> porte deux virages qui ne se touchent pas : ils peuvent y passer en même temps !',
+     hint:'Pose la double courbe au centre et tourne-la pour que chaque train tourne du bon côté.',
+     map:['TTT1TTT','TTT.TTT','TTT.TTT','b.....a','TTT.TTT','TTT.TTT','TTT2TTT']},
+    {id:'5-3',ch:4,title:'Départ décalé',trains:2,wagons:2,par:15,tiles:['straight','turn','cross'],delay:{1:2},
+     intro:'Le train bleu attend un peu avant de partir (le chiffre sur sa gare). Tout droit, il arrive pile sur les wagons du rouge…',
+     hint:'Retarder le rouge ne suffit pas : c\u2019est le <b>bleu</b> qu\u2019il faut ralentir encore un peu, avec un petit crochet.',
+     map:['...2...','.......','.^...^.','1.....a','.^...^.','.......','...b...']},
+    {id:'5-4',ch:4,title:'Le grand réseau',trains:3,wagons:1,par:37,tiles:['straight','turn','cross','ycurve'],delay:{2:3},
+     intro:'Tout ce que tu as appris : deux trains partagent une voie grâce aux Y, et le jaune, parti en retard, doit la traverser.',
+     hint:'Le jaune ne peut pas faire de détour : laisse-le traverser d\u2019abord, puis fais passer le bleu, et le rouge juste derrière lui.',
+     map:['1..^3^..b','...^.^...','...^.^...','.........','...^.^...','...^.^...','2..^c^..a']}
   ];
-  const CHAPTERS=['Premiers rails','Partager les voies','Le fleuve','Missions'];
+  const CHAPTERS=['Premiers rails','Partager les voies','Le fleuve','Missions','Le grand réseau'];
+  // niveaux perso (créateur) : utilisés dès le chargement de la sauvegarde automatique
+  const ED_TILES=['straight','turn','cross','tee','tee_l','dcurve','ycurve','bridge'];
+  const MAP_OK=/^[.^Th~123abcxyzw]+$/;
   const LEVEL_BY_ID=Object.fromEntries(LEVELS.map((L,i)=>[L.id,Object.assign(L,{idx:i})]));
   let level=null;   // niveau d'Aventure en cours (null = partie libre ou défi du jour)
   // progression : s = meilleures étoiles par niveau, b = record (moins de tuiles)
   const ADV_KEY='meca-adv';
   function loadAdv(){try{const a=JSON.parse(localStorage.getItem(ADV_KEY));if(a&&a.s&&a.b)return a;}catch(e){}return {s:{},b:{}};}
   function saveAdv(a){try{localStorage.setItem(ADV_KEY,JSON.stringify(a));}catch(e){}}
+  const delayOf=car=>(level&&level.delay&&level.delay[car.id])||0;
+  const CLOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="#fff" stroke="#4a2c0d" stroke-width="2.4"/><path d="M12 9v4l2.5 2M10 2h4" stroke="#4a2c0d" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
   const fixedAt=(r,c)=>{const g=grid[r]&&grid[r][c];return !!(g&&g.fixed);};
   // code de tuile « s1 », « T0s », « L0f »… -> objet tuile
   function parseTile(p){
@@ -1021,8 +1121,8 @@
     if(lb){
       const names={classic:[ICO['train-track'],'Classique'],river:[ICO.waves,'Fleuve'],via:[ICO['map-pin'],'Gare C'],collect:[ICO['train-front'],'Collecte']};
       const nm=names[scenario]||names.classic;
-      lb.innerHTML=level?ICO.map+' <span></span>':(dailyDate?ICO['calendar-days']+' Défi du jour · ':'')+nm[0]+' <span></span>';
-      lb.querySelector('span').textContent=level?`Aventure · niveau ${level.id} · ${level.title}`:`${nm[1]} · ${ROWS}×${COLS}`;
+      lb.innerHTML=level?(level.custom?ICO.pencil:ICO.map)+' <span></span>':(dailyDate?ICO['calendar-days']+' Défi du jour · ':'')+nm[0]+' <span></span>';
+      lb.querySelector('span').textContent=level?(level.custom?`Niveau perso · ${level.title}`:`Aventure · niveau ${level.id} · ${level.title}`):`${nm[1]} · ${ROWS}×${COLS}`;
     }
     // en collecte, le train part loco seule : le réglage wagons ne s'applique pas
     const wr=document.getElementById('wagons-row');
@@ -1031,7 +1131,7 @@
     const adv=!!level;
     document.getElementById('obst-row').style.display=adv?'none':'';
     document.getElementById('trains-row').style.display=adv?'none':'';
-    document.getElementById('gen-obst').innerHTML=adv?ICO.map+'<span>Niveaux</span>':ICO.dices+'<span>Nouvelle carte</span>';
+    document.getElementById('gen-obst').innerHTML=adv?(level.custom?ICO.pencil+'<span>Atelier</span>':ICO.map+'<span>Niveaux</span>'):ICO.dices+'<span>Nouvelle carte</span>';
     showMission();
   }
 
@@ -1233,6 +1333,8 @@
         const vert=cell&&openDirs(cell).includes(0)&&openDirs(cell).includes(2)&&!openDirs(cell).includes(1);
         if(mk.kind!=='C')el.insertAdjacentHTML('beforeend',`<span class="quai${vert?' v':''}"></span>`);
         el.insertAdjacentHTML('beforeend',`<span class="badge${mk.car.id===2?' dark':''}">${mk.kind==='B'?FLAG:''}${mk.kind}${mk.car.id+1}</span>`);
+        const dl=mk.kind==='A'?delayOf(mk.car):0;
+        if(dl&&!running)el.insertAdjacentHTML('beforeend',`<span class="retard" title="Départ retardé">${CLOCK}<b>${dl}</b></span>`);
       }
       if(cell){
         let ord=null;
@@ -1248,8 +1350,8 @@
     const tc=document.getElementById('tiles');
     if(tc)tc.textContent=tileCount();
     const mt=document.getElementById('m-count');
-    if(mt&&level){const best=loadAdv().b[level.id];
-      mt.innerHTML=`${ICO['train-track']} ${tileCount()} tuile${tileCount()>1?'s':''} · ${STAR(1)}${STAR(1)}${STAR(1)} en ${level.par}`+(best?` · record ${best}`:'');}
+    if(mt&&level){const best=level.custom?null:loadAdv().b[level.id];
+      mt.innerHTML=`${ICO['train-track']} ${tileCount()} tuile${tileCount()>1?'s':''} · `+(level.par?`${STAR(1)}${STAR(1)}${STAR(1)} en ${level.par}`:'à valider')+(best?` · record ${best}`:'');}
     // compteur de ponts restants dans la palette
     if(scenario==='river'){
       const lb=ptileEls.bridge.querySelector('.pt-label');
@@ -1257,7 +1359,7 @@
     }
   }
   // ambiance du décor : printemps (parties libres), puis une saison par chapitre de l'Aventure
-  const AMBS=['printemps','automne','hiver','desert'];
+  const AMBS=['printemps','automne','hiver','desert','nuit'];
   let AMB='printemps';
   function setAmbiance(a){AMB=a;document.body.dataset.amb=a;}
   // obstacles dessinés façon jouet (les émojis enregistrés dans les sauvegardes servent de « famille »)
@@ -1295,6 +1397,7 @@
     }
     if(/\ud83c\udf32|\ud83c\udf33/.test(emo)){   // forêt : deux arbres en boule
       let g1=v%2?'#3aa05a':'#2f8f4c',g2=v%2?'#2f8f4c':'#46ad62';
+      if(AMB==='nuit'){g1=['#2f6b4f','#285e45','#367558'][v];g2=['#1f4a37','#2b6248','#24553f'][v];}
       if(AMB==='automne'){g1=['#e07b2a','#c9462c','#e8a23a'][v];g2=['#c9462c','#e8a23a','#d9632b'][v];}
       return `<svg viewBox="0 0 10 10"><ellipse cx="5" cy="8.8" rx="3.8" ry=".9" fill="#2d4a1a" opacity=".28"/>
         <rect x="2.9" y="5.6" width="1" height="3" rx=".4" fill="#9a6232"/><rect x="6.2" y="6.2" width="1" height="2.6" rx=".4" fill="#9a6232"/>
@@ -1307,7 +1410,7 @@
         <rect x="2" y="4.6" width="6" height="4.2" rx=".6" fill="#fff4dc" stroke="#b9874c" stroke-width=".35"/>
         <path d="M1.2 5.2L5 1.6 8.8 5.2Z" fill="${roof}" stroke="${shade(roof,-.3)}" stroke-width=".35" stroke-linejoin="round"/>
         <rect x="4.3" y="6.4" width="1.4" height="2.4" rx=".3" fill="#9a6232"/><rect x="2.8" y="5.6" width="1" height="1" rx=".2" fill="#7cc4f0"/><rect x="6.2" y="5.6" width="1" height="1" rx=".2" fill="#7cc4f0"/>
-        ${AMB==='hiver'?'<path d="M1.6 5.2L5 2 8.4 5.2L7.6 5.1L5 2.9 2.4 5.1Z" fill="#fff"/>':''}</svg>`;
+        ${AMB==='hiver'?'<path d="M1.6 5.2L5 2 8.4 5.2L7.6 5.1L5 2.9 2.4 5.1Z" fill="#fff"/>':''}${AMB==='nuit'?'<rect x="2.8" y="5.6" width="1" height="1" rx=".2" fill="#ffd23f"/><rect x="6.2" y="5.6" width="1" height="1" rx=".2" fill="#ffd23f"/>':''}</svg>`;
     }
     if(/\ud83c\udf0a/.test(emo)){   // ancien lac
       return `<svg viewBox="0 0 10 10"><ellipse cx="5" cy="5.4" rx="4" ry="3" fill="#3f9bd6"/><ellipse cx="5" cy="5.2" rx="3.3" ry="2.4" fill="#6cc3f0"/></svg>`;
@@ -1526,7 +1629,8 @@
     });
     return JSON.stringify({g:cells.join('|'), o:obs.join('|'), wt, c:cars,
       n:nTrains, w:nWagons, sc:scenario, R:ROWS, C:COLS, bm:bridgeMax,
-      pk:pickups.map(p=>p.r+','+p.c).join(';'), dd:dailyDate, lv:level?level.id:null});
+      pk:pickups.map(p=>p.r+','+p.c).join(';'), dd:dailyDate, lv:level?level.id:null,
+      lvc:level&&level.custom?JSON.stringify(level.perso):undefined, lvs:level&&level.custom?level.src:undefined});
   }
   function deserializeGrid(str){
     if(!str||typeof str!=='string')return false;
@@ -1565,6 +1669,7 @@
     scenario=data.sc||'classic';
     dailyDate=data.dd||null;
     level=(data.lv&&LEVEL_BY_ID[data.lv])||null;
+    if(data.lv==='perso'&&data.lvc){try{const P=cleanPerso(JSON.parse(data.lvc));if(P)level=persoToLevel(P,data.lvs==='test'?'test':'lien');}catch(e){}}
     bridgeMax=data.bm||0;
     // wagons à collecter
     pickups=[];
@@ -1773,6 +1878,61 @@
     flash(`📅 Défi du jour : ${SCEN_NAMES[sc]} — bonne chance !`,'win');
   }
   document.getElementById('w-daily').onclick=startDaily;
+  // ============== MUSIQUE DOUCE (générée, une ambiance par décor) ==============
+  const MUSIC=(function(){
+    let on=true,ctx=null,out=null,timer=null,nextT=0,step=0;
+    try{on=localStorage.getItem('meca-music')!=='0';}catch(e){}
+    const N=f=>440*Math.pow(2,(f-69)/12);   // numéro MIDI -> Hz
+    // gamme (MIDI), durée d'une croche (s), timbre, deux motifs de 8 notes (indices dans la gamme, -1 = silence), basse
+    const TH={
+      printemps:{sc:[60,62,64,67,69,72,74,76],sp:.3,wave:'triangle',A:[0,2,4,5,4,2,3,-1],B:[5,4,3,2,3,1,0,-1],bass:[48,43,45,43]},
+      automne:{sc:[57,60,62,64,67,69,72,74],sp:.36,wave:'triangle',A:[0,1,2,4,3,1,2,-1],B:[4,3,1,2,1,0,1,-1],bass:[45,41,43,40]},
+      hiver:{sc:[64,66,68,71,73,76,78,80],sp:.42,wave:'sine',A:[3,-1,5,-1,4,2,-1,-1],B:[2,-1,4,3,1,-1,0,-1],bass:[52,49,47,49]},
+      desert:{sc:[62,63,66,67,69,70,74,75],sp:.34,wave:'triangle',A:[0,1,2,3,4,3,2,-1],B:[4,5,4,3,2,1,0,-1],bass:[50,50,48,50]},
+      nuit:{sc:[65,67,69,72,74,77,79,81],sp:.5,wave:'sine',A:[2,-1,4,3,2,-1,0,-1],B:[3,-1,2,1,0,-1,-1,-1],bass:[53,48,50,45]}
+    };
+    const FORM=['A','A','B','A'];
+    function note(f,t,dur,vol,wave){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type=wave;o.frequency.setValueAtTime(f,t);
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g).connect(out);o.start(t);o.stop(t+dur+0.05);
+    }
+    function sched(){
+      if(!ctx)return;
+      while(nextT<ctx.currentTime+0.4){
+        const th=TH[AMB]||TH.printemps;
+        const bar=Math.floor(step/8)%4,i=step%8;
+        const mot=th[FORM[bar]],k=mot[i];
+        if(k>=0)note(N(th.sc[k]),nextT,th.sp*(th.wave==='sine'?3.2:1.8),th.wave==='sine'?.05:.035,th.wave);
+        if(i===0||i===4)note(N(th.bass[(bar+(i?2:0))%4]),nextT,th.sp*3.6,.045,'sine');
+        nextT+=th.sp;step++;
+      }
+    }
+    function start(){
+      if(!on||timer||document.visibilityState==='hidden')return;
+      try{
+        if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ctx=new C();
+          out=ctx.createGain();out.gain.value=.55;out.connect(ctx.destination);}
+        if(ctx.state==='suspended')ctx.resume();
+      }catch(e){return;}
+      nextT=ctx.currentTime+0.1;step=0;
+      timer=setInterval(sched,120);sched();
+    }
+    function stop(){if(timer){clearInterval(timer);timer=null;}if(ctx&&ctx.state==='running')ctx.suspend();}
+    document.addEventListener('visibilitychange',()=>{document.visibilityState==='hidden'?stop():start();});
+    return {
+      get on(){return on;},
+      set on(v){on=v;try{localStorage.setItem('meca-music',v?'1':'0');}catch(e){}v?start():stop();},
+      start,stop
+    };
+  })();
+  document.addEventListener('pointerdown',()=>MUSIC.start(),{once:true,capture:true});
+  const musBtn=document.getElementById('mus-btn');
+  const syncMus=()=>{musBtn.innerHTML=MUSIC.on?ICO.music:ICO['music-off'];musBtn.setAttribute('aria-pressed',MUSIC.on);};
+  musBtn.onclick=()=>{MUSIC.on=!MUSIC.on;syncMus();};
+  syncMus();
   const sndBtn=document.getElementById('snd-btn');
   const syncSnd=()=>{sndBtn.innerHTML=SFX.on?ICO['volume-2']:ICO['volume-x'];};
   sndBtn.onclick=()=>{SFX.on=!SFX.on;syncSnd();if(SFX.on)SFX.place();};
@@ -1797,6 +1957,7 @@
     document.getElementById('w-resume').style.display=hasSave?'':'none';
     refreshDailyInfo();refreshAdvInfo();
     welcomeEl.classList.add('open');
+    setTimeout(openSharedLink,0);   // après l'initialisation complète du jeu
   }
   syncScenarioUI();
 
@@ -2095,8 +2256,9 @@
   // ============== AVENTURE : chargement, progression, écrans ==============
   const levelUnlocked=i=>i===0||(loadAdv().s[LEVELS[i-1].id]||0)>0;
   const OBST_EMO={'^':['\u26f0\ufe0f','\ud83c\udfd4\ufe0f'],'T':['\ud83c\udf32','\ud83c\udf33'],'h':['\ud83c\udfe1','\ud83c\udfe0']};
-  function loadLevel(id){
-    const L=LEVEL_BY_ID[id];if(!L||running)return;
+  function loadLevel(id){const L=LEVEL_BY_ID[id];if(L)loadLevelObj(L);}
+  function loadLevelObj(L){
+    if(!L||running)return;
     level=L;scenario=L.scen||'classic';dailyDate=null;
     resizeBoard(L.map.length,L.map[0].length);
     CARS.forEach(c=>{c.start=null;c.end=null;c.via=null;});
@@ -2116,13 +2278,23 @@
     const hb=document.getElementById('m-hint');hb.hidden=true;
     document.getElementById('m-hint-btn').hidden=false;
     syncScenarioUI();clearBooms();draw();autosave();
-    ['welcome','levels','result'].forEach(m=>document.getElementById(m).classList.remove('open'));
-    flash(`🗺️ Niveau ${L.id} : ${L.title}`,'win');
+    ['welcome','levels','result','editor'].forEach(m=>document.getElementById(m).classList.remove('open'));
+    flash(L.custom?`🛠️ ${L.title}`:`🗺️ Niveau ${L.id} : ${L.title}`,'win');
   }
   function showMission(){
     const m=document.getElementById('mission');if(!m)return;
     if(!level){m.hidden=true;return;}
     m.hidden=false;
+    document.getElementById('m-edit-btn').hidden=!level.custom;
+    if(level.custom){   // niveau perso : titre venu d'un lien → textContent uniquement
+      document.getElementById('m-title').textContent=level.title;
+      const goal={classic:'Relie chaque gare A à sa gare B.',river:'Relie chaque gare A à sa gare B : seul le pont franchit l\u2019eau.',
+        via:'Chaque train passe par sa gare C avant d\u2019arriver en B.',collect:'Ramasse tous les wagons garés, puis rentre en B.'}[level.scen]||'';
+      document.getElementById('m-text').textContent=(level.src==='test'?(level.par?'Ton niveau. ':'Essai : réussis ton niveau pour pouvoir le partager. '):'Niveau reçu. ')+goal+
+        (Object.keys(level.delay).length?' Attention aux départs retardés !':'');
+      document.getElementById('m-hint-btn').hidden=true;document.getElementById('m-hint').hidden=true;
+      return;
+    }
     document.getElementById('m-title').textContent=`${level.id} · ${level.title}`;
     document.getElementById('m-text').innerHTML=level.intro;   // texte du jeu (pas de donnée externe)
     document.getElementById('m-hint').innerHTML='💡 '+level.hint;
@@ -2153,7 +2325,9 @@
         b.onclick=()=>loadLevel(L.id);
         row.appendChild(b);
       });
-      row.style.setProperty('--fin',(12+(3-row.children.length)*100/3)+'%');
+      const nb=row.children.length,cols=Math.max(3,nb);
+      row.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+      row.style.setProperty('--deb',(50/cols)+'%');row.style.setProperty('--fin',(100-(nb-.5)*100/cols)+'%');
       sec.appendChild(t);sec.appendChild(row);box.appendChild(sec);
     });
   }
@@ -2187,6 +2361,7 @@
   document.getElementById('result').onclick=e=>{if(e.target.id==='result')e.target.classList.remove('open');};
   // victoire en Aventure : étoiles selon le nombre de tuiles posées, progression enregistrée
   function levelWin(){
+    if(level.custom){persoWin();return;}
     const used=tileCount(), par=level.par;
     const stars=used<=par?3:used<=par+3?2:1;
     const a=loadAdv(), prev=a.s[level.id]||0, best=a.b[level.id];
@@ -2205,8 +2380,249 @@
     showResult(stars===3?'Parfait !':'Niveau réussi !',stars,lines,b);
     draw();
   }
+  // ============== CRÉATEUR DE NIVEAUX (partage par lien) ==============
+  const PERSO_KEY='meca-perso';
+  const SHARE_URL='https://chrissorbadere.github.io/Meca-jeu/';
+  const ED_TNAME={straight:'Droite',turn:'Virage',cross:'Croisement',tee:'T droit',tee_l:'T gauche',dcurve:'Double',ycurve:'Y',bridge:'Pont'};
+  const AMB_NAME=['Printemps','Automne','Hiver','Désert','Nuit'];
+  function loadPerso(){try{const a=JSON.parse(localStorage.getItem(PERSO_KEY));return Array.isArray(a)?a.map(cleanPerso).filter(Boolean):[];}catch(e){return [];}}
+  function savePerso(a){try{localStorage.setItem(PERSO_KEY,JSON.stringify(a.slice(0,30)));}catch(e){}}
+  function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+  function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)));}
+  // vérifie et normalise un niveau venu d'ailleurs (lien, sauvegarde) : null s'il est invalide
+  function cleanPerso(o){
+    if(!o||typeof o!=='object')return null;
+    const m=typeof o.m==='string'?o.m.split('/'):null;
+    if(!m||m.length<4||m.length>10)return null;
+    const C=m[0].length;if(C<4||C>10||m.some(r=>r.length!==C||!MAP_OK.test(r)))return null;
+    const all=m.join(''),cnt=ch=>all.split(ch).length-1;
+    let n=0;
+    for(let k=1;k<=3;k++){
+      const cs=cnt(String(k)),ce=cnt('abc'[k-1]),cv=cnt('xyz'[k-1]);
+      if(cs>1||ce>1||cv>1)return null;
+      if(cs&&ce){if(n!==k-1)return null;n=k;}
+      else if(cs||ce||cv)return null;
+    }
+    if(!n)return null;
+    const k=(typeof o.k==='string'?o.k.split(','):[]).filter((t,i,a)=>ED_TILES.includes(t)&&a.indexOf(t)===i);
+    if(!k.length)return null;
+    const int=(v,a,b,d)=>{v=parseInt(v,10);return isNaN(v)?d:Math.min(b,Math.max(a,v));};
+    const d=[0,1,2].map(i=>int(Array.isArray(o.d)?o.d[i]:0,0,9,0));
+    return {t:String(o.t||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,30)||'Mon niveau',
+      m:m.join('/'),k:k.join(','),w:int(o.w,1,5,1),d,p:o.p==null?null:int(o.p,1,300,null),
+      a:int(o.a,0,4,0),b:int(o.b,0,30,0),n,
+      id:typeof o.id==='string'&&/^[a-z0-9]{1,16}$/.test(o.id)?o.id:Math.random().toString(36).slice(2,10),
+      recu:!!o.recu};
+  }
+  const persoCode=P=>b64e(JSON.stringify({t:P.t,m:P.m,k:P.k,w:P.w,d:P.d,p:P.p,a:P.a,b:P.b}));
+  const persoSig=P=>JSON.stringify([P.m,P.k,P.w,P.d,P.b]);   // ce qui change la difficulté
+  function importPerso(txt){
+    txt=String(txt||'').trim();
+    const m=txt.match(/[#?&]n=([A-Za-z0-9_-]+)/)||txt.match(/^([A-Za-z0-9_-]{20,})$/);
+    if(!m)return null;
+    try{return cleanPerso(JSON.parse(b64d(m[1])));}catch(e){return null;}
+  }
+  function persoToLevel(P,src){
+    const all=P.m;
+    const scen=all.includes('w')?'collect':/[xyz]/.test(all)?'via':all.includes('~')?'river':'classic';
+    const delay={};P.d.forEach((v,i)=>{if(v&&i<P.n)delay[i]=v;});
+    return {id:'perso',custom:true,src,perso:P,title:P.t,ch:P.a,trains:P.n,wagons:scen==='collect'?0:P.w,
+      par:P.p,tiles:P.k.split(','),scen,bridges:P.k.includes('bridge')?(P.b||P.n):0,delay,map:P.m.split('/'),intro:'',hint:''};
+  }
+  function storePerso(P){
+    const a=loadPerso();
+    const i=a.findIndex(x=>x.id===P.id||(P.recu&&x.recu&&persoCode(x)===persoCode(P)));
+    if(i>=0)a.splice(i,1);
+    a.unshift(P);savePerso(a);
+  }
+  async function sharePerso(P){
+    if(P.p==null){flash('Réussis d\u2019abord ton niveau : ensuite tu pourras le partager','fail');return;}
+    const url=SHARE_URL+'#n='+persoCode(P);
+    const text=`Essaie mon niveau « ${P.t} » dans Trains méca ! (record : ${P.p} tuiles)`;
+    try{if(navigator.share){await navigator.share({title:'Trains méca',text,url});return;}}
+    catch(e){if(e&&e.name==='AbortError')return;}
+    try{await navigator.clipboard.writeText(text+'\n'+url);flash('🔗 Lien copié : colle-le dans un message','win');}
+    catch(e){window.prompt('Copie ce lien et envoie-le :',url);}
+  }
+  function playPerso(P,src){
+    ['editor','welcome','levels','result'].forEach(m=>document.getElementById(m).classList.remove('open'));
+    loadLevelObj(persoToLevel(P,src));
+  }
+  function persoWin(){
+    const used=tileCount(),L=level,P=L.perso;
+    if(L.src==='test'){
+      const first=P.p==null,better=!first&&used<P.p;
+      if(first||better)P.p=used;
+      L.par=P.p;storePerso(P);
+      showResult(first?'Niveau validé !':'Réussi !',null,
+        first?`Tu l\u2019as réussi en <b>${used}</b> tuiles : c\u2019est le record à battre.<br>Tu peux maintenant l\u2019envoyer à quelqu\u2019un !`
+             :`<b>${used}</b> tuiles`+(better?` · 🏅 nouveau record`:` · record : <b>${P.p}</b>`),
+        [['Partager le lien',()=>sharePerso(P),true],['Modifier',()=>openEditor(P)],['↻ Rejouer',null]]);
+    }else{
+      const stars=P.p?(used<=P.p?3:used<=P.p+3?2:1):null;
+      showResult(stars===3?'Parfait !':'Bravo !',stars,`<b>${used}</b> tuiles · record du créateur : <b>${P.p||'?'}</b>`+
+        (stars&&stars<3?'<br>Essaie avec moins de rails pour gagner plus d\u2019étoiles.':''),
+        [['↻ Rejouer',null,true],['Créer mon niveau',()=>openEditor()]]);
+    }
+    draw();
+  }
+
+  // ---- l'atelier ----
+  const ED_BRUSH=[['.','Herbe'],['^','Montagne'],['T','Forêt'],['h','Village'],['~','Eau'],['w','Wagon'],
+    ['1','A1'],['a','B1'],['x','C1'],['2','A2'],['b','B2'],['y','C2'],['3','A3'],['c','B3'],['z','C3']];
+  const ED_STATION='123abcxyz';
+  let ed=null;
+  const edEl=id=>document.getElementById(id);
+  function edNew(){
+    const R=7,C=7,m=Array.from({length:R},()=>Array(C).fill('.'));
+    m[3][0]='1';m[3][6]='a';
+    return {R,C,m,t:'',k:['straight','turn'],w:1,d:[0,0,0],a:0,b:1,id:null,p:null,sig:null,brush:'^'};
+  }
+  function openEditor(P){
+    if(running)return;
+    const c=P&&cleanPerso(P);
+    if(c){const rows=c.m.split('/');
+      ed={R:rows.length,C:rows[0].length,m:rows.map(r=>[...r]),t:c.recu?c.t+' (copie)':c.t,k:c.k.split(','),w:c.w,d:c.d.slice(),
+        a:c.a,b:c.b||1,id:c.recu?null:c.id,p:c.recu?null:c.p,sig:c.recu?null:persoSig(c),brush:'^'};}
+    else if(!ed)ed=edNew();
+    ['welcome','levels','result'].forEach(m=>edEl(m).classList.remove('open'));
+    edTab('edit');renderEditor();edEl('editor').classList.add('open');
+  }
+  function edTab(t){
+    document.querySelectorAll('.ed-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+    edEl('ed-edit').hidden=t!=='edit';edEl('ed-list').hidden=t!=='list';
+    if(t==='list')renderPersoList();
+  }
+  function edCellHTML(ch,r,c){
+    if(ch==='~')return '';
+    if('^Th'.includes(ch))return obstacleSVG(OBST_EMO[ch][(r*3+c)%2],r,c);
+    if(ch==='w')return `<span class="ec-w">${wagonSVG('#c9b38f',true)}</span>`;
+    const i=ED_STATION.indexOf(ch);
+    if(i>=0){const car=CARS[i%3],kind='ABC'[Math.floor(i/3)];
+      return `<span class="ec-st${car.id===2?' dark':''}" style="--st:${car.color}">${kind}${car.id+1}</span>`;}
+    return '';
+  }
+  function renderEditor(){
+    const keep=AMB;AMB=AMBS[ed.a];
+    edEl('ed-title').value=ed.t;
+    edEl('ed-R').textContent=ed.R;edEl('ed-C').textContent=ed.C;
+    const g=edEl('ed-grid');g.dataset.amb=AMBS[ed.a];
+    g.style.gridTemplateColumns=`repeat(${ed.C},1fr)`;
+    let h='';
+    for(let r=0;r<ed.R;r++)for(let c=0;c<ed.C;c++){const ch=ed.m[r][c];
+      h+=`<div class="ec${ch==='~'?' eau':''}" data-r="${r}" data-c="${c}">${edCellHTML(ch,r,c)}</div>`;}
+    g.innerHTML=h;
+    edEl('ed-brushes').innerHTML=ED_BRUSH.map(([ch,nm])=>`<button class="eb${ed.brush===ch?' active':''}" data-b="${ch}" aria-label="${nm}">`+
+      `<span class="ec${ch==='~'?' eau':''}">${edCellHTML(ch,1,1)}</span><small>${nm}</small></button>`).join('');
+    edEl('ed-tiles').innerHTML=ED_TILES.map(t=>`<button class="chip${ed.k.includes(t)?' active':''}" data-t="${t}">${ED_TNAME[t]}</button>`).join('');
+    edEl('ed-amb').innerHTML=AMB_NAME.map((n,i)=>`<button class="chip${ed.a===i?' active':''}" data-a="${i}">${n}</button>`).join('');
+    edEl('ed-w').textContent=ed.w;edEl('ed-b').textContent=ed.b;
+    edEl('ed-d2').textContent=ed.d[1];edEl('ed-d3').textContent=ed.d[2];
+    edEl('ed-brow').hidden=!ed.k.includes('bridge');
+    edEl('ed-msg').textContent='';
+    AMB=keep;
+  }
+  function edPaint(r,c){
+    const b=ed.brush,cur=ed.m[r][c];
+    if(cur===b)return false;
+    if(ED_STATION.includes(b))for(let i=0;i<ed.R;i++)for(let j=0;j<ed.C;j++)if(ed.m[i][j]===b)ed.m[i][j]='.';
+    ed.m[r][c]=b;return true;
+  }
+  let edDown=false;
+  function edCellFrom(e){
+    const el=document.elementFromPoint(e.clientX,e.clientY);const cell=el&&el.closest&&el.closest('#ed-grid .ec');
+    return cell?{r:+cell.dataset.r,c:+cell.dataset.c}:null;
+  }
+  edEl('ed-grid').addEventListener('pointerdown',e=>{const p=edCellFrom(e);if(!p)return;edDown=true;
+    if(edPaint(p.r,p.c)){SFX.place();renderEditor();}});
+  edEl('ed-grid').addEventListener('pointermove',e=>{if(!edDown||ED_STATION.includes(ed.brush))return;const p=edCellFrom(e);
+    if(p&&edPaint(p.r,p.c))renderEditor();});
+  window.addEventListener('pointerup',()=>{edDown=false;});
+  edEl('ed-brushes').onclick=e=>{const b=e.target.closest('.eb');if(!b)return;ed.brush=b.dataset.b;renderEditor();};
+  edEl('ed-tiles').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const t=b.dataset.t;
+    ed.k=ed.k.includes(t)?ed.k.filter(x=>x!==t):ED_TILES.filter(x=>x===t||ed.k.includes(x));renderEditor();};
+  edEl('ed-amb').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;ed.a=+b.dataset.a;renderEditor();};
+  edEl('ed-title').oninput=e=>{ed.t=e.target.value;};
+  document.querySelectorAll('#ed-edit [data-step]').forEach(b=>b.onclick=()=>{
+    const [what,dir]=b.dataset.step.split(':'),v=+dir;
+    const lim=(x,a,z)=>Math.min(z,Math.max(a,x));
+    if(what==='R'){const n=lim(ed.R+v,4,10);while(ed.m.length<n)ed.m.push(Array(ed.C).fill('.'));ed.m.length=n;ed.R=n;}
+    else if(what==='C'){const n=lim(ed.C+v,4,10);ed.m.forEach(row=>{while(row.length<n)row.push('.');row.length=n;});ed.C=n;}
+    else if(what==='w')ed.w=lim(ed.w+v,1,5);
+    else if(what==='b')ed.b=lim(ed.b+v,1,9);
+    else if(what==='d2')ed.d[1]=lim(ed.d[1]+v,0,9);
+    else if(what==='d3')ed.d[2]=lim(ed.d[2]+v,0,9);
+    renderEditor();});
+  edEl('ed-clear').onclick=()=>{const t=ed.t,k=ed.k;ed=edNew();ed.t=t;ed.k=k;renderEditor();};
+  // construit le niveau depuis l'atelier ; message d'erreur clair si quelque chose manque
+  function edBuild(){
+    const all=ed.m.map(r=>r.join('')).join('');
+    const has=ch=>all.includes(ch);
+    for(let k=1;k<=3;k++){
+      const s=has(String(k)),e=has('abc'[k-1]),v=has('xyz'[k-1]);
+      if((s||e||v)&&!(s&&e))return `Le train ${k} a besoin de sa gare A${k} et de sa gare B${k}.`;
+      if(s&&k>1&&!has(String(k-1)))return `Place d\u2019abord le train ${k-1}.`;
+    }
+    if(!has('1'))return 'Place au moins la gare A1 et la gare B1.';
+    if(!ed.k.length)return 'Choisis au moins une tuile.';
+    if(has('~')&&!ed.k.includes('bridge'))return 'Il y a de l\u2019eau : coche la tuile Pont.';
+    if(has('w')&&/[xyz]/.test(all))return 'Un seul défi à la fois : wagons à ramasser OU gares C.';
+    const P=cleanPerso({t:ed.t,m:ed.m.map(r=>r.join('')).join('/'),k:ed.k.join(','),w:ed.w,d:ed.d,a:ed.a,
+      b:ed.k.includes('bridge')?ed.b:0,id:ed.id||undefined});
+    if(!P)return 'Ce niveau n\u2019est pas valide.';
+    if(ed.sig&&ed.sig===persoSig(P))P.p=ed.p;   // rien changé : le record reste valable
+    ed.id=P.id;
+    return P;
+  }
+  edEl('ed-try').onclick=()=>{
+    const P=edBuild();
+    if(typeof P==='string'){edEl('ed-msg').textContent=P;SFX.error();return;}
+    ed.p=P.p;ed.sig=persoSig(P);storePerso(P);
+    playPerso(P,'test');
+    flash(P.p?`🛠️ ${P.t} : record à battre ${P.p} tuiles`:'🛠️ Essaie ton niveau : réussis-le pour pouvoir le partager','win');
+  };
+  function renderPersoList(){
+    const box=edEl('ed-perso');box.innerHTML='';
+    const a=loadPerso();
+    if(!a.length){box.innerHTML='<div class="saves-empty">Pas encore de niveau. Crée-en un dans l\u2019atelier !</div>';return;}
+    a.forEach(P=>{
+      const it=document.createElement('div');it.className='save-item';
+      const info=document.createElement('div');info.style.cssText='flex:1;min-width:0';
+      const nm=document.createElement('div');nm.className='name';nm.textContent=(P.recu?'📩 ':'')+P.t;
+      const rows=P.m.split('/');
+      const dt=document.createElement('div');dt.className='date';
+      dt.textContent=`${rows.length}×${rows[0].length} · ${P.n} train${P.n>1?'s':''} · `+(P.p?`record ${P.p} tuiles`:'à valider');
+      info.append(nm,dt);
+      const mk=(txt,cls,fn,lab)=>{const b=document.createElement('button');b.className=cls;b.innerHTML=txt;b.onclick=fn;if(lab)b.setAttribute('aria-label',lab);return b;};
+      it.append(info,mk('Jouer','load-btn',()=>playPerso(P,P.recu?'lien':'test')));
+      if(!P.recu)it.append(mk(ICO.pencil,'ico-btn',()=>openEditor(P),'Modifier'));
+      if(P.p)it.append(mk(ICO['share-2'],'ico-btn',()=>sharePerso(P),'Partager'));
+      it.append(mk('✕','del-btn',()=>{if(confirm(`Supprimer « ${P.t} » ?`)){savePerso(loadPerso().filter(x=>x.id!==P.id));renderPersoList();}}));
+      box.appendChild(it);
+    });
+  }
+  edEl('ed-open').onclick=()=>{
+    const P=importPerso(edEl('ed-link').value);
+    if(!P){edEl('ed-link-msg').textContent='❌ Ce n\u2019est pas un lien de niveau Trains méca.';return;}
+    P.recu=true;storePerso(P);edEl('ed-link').value='';edEl('ed-link-msg').textContent='';
+    playPerso(P,'lien');
+  };
+  document.querySelectorAll('.ed-tabs button').forEach(b=>b.onclick=()=>edTab(b.dataset.tab));
+  edEl('ed-close').onclick=()=>edEl('editor').classList.remove('open');
+  edEl('w-create').onclick=()=>openEditor();
+  document.getElementById('m-edit-btn').onclick=()=>{if(level&&level.custom)openEditor(level.perso);};
+  // ouverture d'un lien partagé (#n=…)
+  function openSharedLink(){
+    const P=importPerso(location.hash);
+    if(!P)return false;
+    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+    P.recu=true;storePerso(P);playPerso(P,'lien');
+    flash(`📩 Niveau reçu : ${P.t}`+(P.p?` · record du créateur : ${P.p} tuiles`:''),'win');
+    return true;
+  }
+  window.addEventListener('hashchange',()=>{if(!running)openSharedLink();});
   document.getElementById('gen-obst').onclick=()=>{if(running)return;
-    if(level){openLevels();return;}
+    if(level){if(level.custom)openEditor(level.perso);else openLevels();return;}
     dailyDate=null;generateObstacles();syncScenarioUI();};
   eraseBtn.onclick=()=>{eraseMode=!eraseMode;eraseBtn.style.outline=eraseMode?'2px solid var(--accent)':'';};
   // Effacer : retire tous les rails posés, mais garde la carte (obstacles, gares, fleuve, wagons garés)
@@ -2465,6 +2881,7 @@
               r:car.start.r, c:car.start.c, cameFrom:-1,
               alive:true, headDone:false, done:false, emerged:1, pendingTee:null,
               maxLen: scenario==='collect' ? 1 : 1+nWagons,
+              wait: delayOf(car),
               viaDone: !(scenario==='via' && car.via)};
     });
     // wagons garés restant à ramasser pendant CETTE course (la carte n'est pas modifiée)
@@ -2481,6 +2898,12 @@
       for(const st of state){
         if(!st.alive||st.done){moves[st.car.id]=null;continue;}
         if(st.headDone){moves[st.car.id]='drain';continue;}
+        if(st.wait>0){   // départ décalé : le train attend en gare
+          st.wait--;moves[st.car.id]=null;
+          const bd=cells[st.car.start.r][st.car.start.c].querySelector('.retard');
+          if(bd){if(st.wait>0)bd.lastChild.textContent=st.wait;else bd.remove();}
+          if(!st.wait)SFX.whistle();
+          continue;}
         moves[st.car.id]=computeNext(st);
       }
 
@@ -2657,7 +3080,7 @@
         if(navigator.vibrate)navigator.vibrate(40);
       }
       if(st.r===st.car.end.r && st.c===st.car.end.c && st.viaDone){
-        st.headDone=true;
+        st.headDone=true;SFX.arrive();
       }
       renderTrain(st);
     }

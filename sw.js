@@ -1,6 +1,8 @@
-// Service worker : met en cache les fichiers pour le hors-ligne et l'installation PWA.
-const CACHE='meca-v44';
-const FILES=['./','./index.html','./manifest.json','./favicon.ico','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-192.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon-32.png'];
+// Service worker (version web) : met en cache le jeu pour le hors-ligne et l'installation PWA.
+// L'APK n'enregistre pas ce service worker (jeu embarqué, mis à jour par paquets).
+const CACHE='meca-v45';
+const FILES=['./','./index.html','./manifest.json','./capacitor.js','./favicon.ico','./icons/icon-192.png','./icons/icon-512.png',
+  './icons/maskable-192.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon-32.png'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));
@@ -8,23 +10,23 @@ self.addEventListener('install',e=>{
 });
 
 self.addEventListener('activate',e=>{
+  // toutes les applis de Chris partagent la même adresse : on ne supprime que les anciens caches de ce jeu
   e.waitUntil(caches.keys().then(keys=>
-    Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))
+    Promise.all(keys.filter(k=>k.startsWith('meca-')&&k!==CACHE).map(k=>caches.delete(k)))
   ));
   self.clients.claim();
 });
 
 self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;   // ne jamais intercepter/cacher les non-GET
-  // stratégie : réseau d'abord, puis cache en secours (hors-ligne)
+  if(e.request.method!=='GET')return;
+  const url=new URL(e.request.url);
+  if(url.origin!==location.origin)return;               // GitHub, API… : réseau seul
+  if(url.pathname.endsWith('/version.json'))return;     // numéro de version : toujours le réseau
+  // réseau d'abord, cache en secours (hors-ligne)
   e.respondWith(
     fetch(e.request)
       .then(resp=>{
-        // on ne met en cache que les réponses valides (évite de cacher des 404/erreurs)
-        if(resp.ok){
-          const copy=resp.clone();
-          caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});
-        }
+        if(resp.ok){const copy=resp.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>{});}
         return resp;
       })
       .catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html')))

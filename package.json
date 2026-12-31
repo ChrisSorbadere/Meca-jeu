@@ -1,0 +1,16 @@
+{
+  "name": "meca-jeu",
+  "version": "2.1.0",
+  "private": true,
+  "description": "Constructeur de Rails — jeu de pose de rails (APK Capacitor + PWA)",
+  "scripts": {
+    "web": "node tools/web.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.5.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/cli": "8.5.3",
+    "@capacitor/core": "8.5.3",
+    "@capawesome/capacitor-live-update": "8.10.0"
+  }
+}

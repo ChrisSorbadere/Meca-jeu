@@ -2,6 +2,9 @@
 
 ## À retenir
 (10 lignes max, les plus importantes en haut)
+- [2026-12-31] APK (Capacitor embarqué) + version web à la racine : `tools/web.mjs` recopie l'appli dans `www/` — Faire plutôt : à chaque version, incrémenter ensemble `MECA_VERSION` (index.html), `version.json`, `package.json` et `CACHE` (sw.js) ; « natif » de version.json au plus bas (1).
+- [2026-12-31] Clé de signature propre au jeu (alias « mecajeu »), dans les secrets GitHub — Faire plutôt : ne jamais la régénérer, sinon l'APK ne s'installe plus par-dessus.
+- [2026-12-31] Toutes les applis de Chris partagent la même adresse web — Faire plutôt : dans `sw.js`, ne supprimer que les caches `meca-…`.
 - [2026-12-31] Tout niveau d'Aventure ajouté ou modifié doit être rejoué en simulation avec sa solution (MecaTest, page ouverte avec `?test`) — Faire plutôt : vérifier 3 étoiles au « par » annoncé et un échec sans l'astuce attendue.
 - [2026-12-31] Les déclarations utilisées au démarrage (sauvegarde, niveau, progression) doivent précéder `loadAutosave()` — Faire plutôt : déclarer tôt les `const`/`let` lus par `deserializeGrid` et `draw`.
 - [2026-12-31] Les bascules d'aiguillage faites pendant une course sont provisoires — Faire plutôt : passer par `snapRaceSwaps` / `restoreRaceSwaps`, ne jamais sauvegarder l'état de course.

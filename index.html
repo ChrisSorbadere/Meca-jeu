@@ -308,6 +308,24 @@
   .fail{color:#ffb59e}
   .hint{font-size:10px;color:var(--muted);text-align:center;line-height:1.4}
   .hint b{color:var(--roadline)}
+  .maj-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);padding:2px}
+  .maj-row b{color:var(--txt);font-variant-numeric:tabular-nums}
+  .maj-btn{font-size:11px;padding:8px 10px;min-height:40px;background:var(--grid)}
+  .backup{border-top:1px solid #3a4a72;padding-top:8px;display:flex;flex-direction:column;gap:6px}
+  .bk-title{font-size:12px;font-weight:bold}
+  .bk-title small{font-weight:normal;color:var(--muted)}
+  .bk-row{display:flex;gap:6px}
+  .bk-row button{flex:1;font-size:11px;padding:9px 4px}
+  #bk-text{width:100%;background:var(--bg);color:var(--txt);border:1px solid #3a4a72;border-radius:8px;padding:6px;font-size:10px;font-family:monospace}
+  .bk-apply{background:var(--accent);font-size:12px;padding:10px}
+  .bk-msg{font-size:11px;color:#7ef0d2;min-height:14px}
+  .toast-maj{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:300;background:#2b3a63;color:var(--txt);
+    border:1px solid #4d5f92;border-radius:20px;padding:9px 16px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.5);max-width:90vw;text-align:center}
+  .bandeau-maj{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:250;display:flex;align-items:center;gap:8px;
+    background:#2b3a63;color:var(--txt);border:1px solid #f4d35e88;border-radius:23px;padding:8px 16px;min-height:46px;font-size:13px;
+    box-shadow:0 6px 20px rgba(0,0,0,.5);white-space:nowrap}
+  .bandeau-maj b{color:var(--roadline)}
+  body:has(.bandeau-maj) .toast-maj{bottom:80px}
 </style>
 </head>
 <body>
@@ -359,7 +377,8 @@
       <button class="speed-btn active" data-mult="1">Normal</button>
       <button class="speed-btn" data-mult="0.5">🐇 Rapide</button>
     </div>
-    <details class="help"><summary>❓ Comment jouer · <span id="app-version"></span></summary>
+    <div class="maj-row"><span>Version <b id="app-version"></b></span><button id="maj-btn" class="maj-btn">🔄 Rechercher une mise à jour</button></div>
+    <details class="help"><summary>❓ Comment jouer</summary>
     <p class="hint">🚂 <b>rouge</b> A1→B1 &nbsp;•&nbsp; 🚂 <b>bleu</b> A2→B2 &nbsp;•&nbsp; 🚂 <b>jaune</b> A3→B3. <b>Obstacles</b> place les gares, <b>à toi de tracer les rails</b>. <b>Glisse le doigt</b> pour tracer une voie (droites, virages, ponts, croisements automatiques) • <b>Touche</b> : poser la tuile choisie • <b>Re-touche</b> : pivoter • <b>Appui long</b> : sortie des T/Y • <b>↩️</b> : annuler. <b>Pendant la course</b>, touche un aiguillage T/Y (surligné ✨) pour inverser sa prochaine sortie ! Chaque train = loco + wagons (réglables 1→5). Évite les collisions 💥 — <b>les épaves bloquent la voie</b> ! Moins de tuiles = plus d'étoiles ⭐. <b>📅</b> un défi du jour identique pour tous, sur l'accueil. <b>🔊</b> : son. <b>🏠</b> : accueil — <b>🗺️ Aventure</b> (niveaux à débloquer, ⭐ selon le nombre de rails), défi du jour, parties libres (fleuve 🌊, gare C 🟠, collecte 🚃) et taille de carte. <b>🗑️ Effacer</b> retire tes rails mais garde la carte. Les rails à point gris sont fixes.<br><small>Icône : Twemoji (CC-BY 4.0)</small></p></details>
   </div>
 
@@ -375,6 +394,13 @@
         <button id="save-btn">Enregistrer</button>
       </div>
       <div class="saves-list" id="saves-list"></div>
+      <div class="backup">
+        <div class="bk-title">📦 Sauvegarde complète <small>(Aventure, circuits, défis, réglages)</small></div>
+        <div class="bk-row"><button id="bk-export">📤 Copier ma sauvegarde</button><button id="bk-import">📥 Importer</button></div>
+        <textarea id="bk-text" rows="4" hidden aria-label="Texte de sauvegarde"></textarea>
+        <button id="bk-apply" class="bk-apply" hidden>Remplacer mes données par cette sauvegarde</button>
+        <div id="bk-msg" class="bk-msg"></div>
+      </div>
     </div>
   </div>
 
@@ -430,10 +456,12 @@
     </div>
   </div>
 
+<script src="capacitor.js"></script>
+<script>window.MECA_VERSION='2.1.0';</script>
 <script>
 (function(){
-  const VERSION='2.0.0';
-  document.getElementById('app-version').textContent='v'+VERSION;
+  const VERSION=window.MECA_VERSION;
+  document.getElementById('app-version').textContent=VERSION;
   let COLS=10, ROWS=10;
   // Scénario courant : 'classic' | 'river' (fleuve & ponts limités) | 'via' (gare intermédiaire C)
   let scenario='classic';
@@ -2434,11 +2462,183 @@
 })();
 
 // Enregistrement du service worker (active l'installation PWA et le hors-ligne)
-if('serviceWorker' in navigator){
+// (pas dans l'APK : l'appli y est embarquée et mise à jour par paquets)
+const MECA_NATIF=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+if('serviceWorker' in navigator && !MECA_NATIF){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('sw.js').catch(err=>console.warn('SW non enregistré:',err));
   });
 }
+
+// ============== APK, MISES À JOUR, SAUVEGARDE ==============
+(function(){
+  const VERSION=window.MECA_VERSION;
+  const DEPOT='ChrisSorbadere/Meca-jeu';
+  const VERSION_DEPOT=`https://raw.githubusercontent.com/${DEPOT}/main/version.json`;
+  const natif=()=>MECA_NATIF;
+  const plugins={};
+  const plugin=nom=>natif()?(plugins[nom]||(plugins[nom]=Capacitor.registerPlugin(nom))):null;
+  const $=id=>document.getElementById(id);
+  function toast(t,ms){
+    let el=document.querySelector('.toast-maj');
+    if(!el){el=document.createElement('div');el.className='toast-maj';el.setAttribute('role','status');document.body.appendChild(el);}
+    el.textContent=t;clearTimeout(el._t);el._t=setTimeout(()=>el.remove(),ms||3500);
+  }
+  const modaleOuverte=()=>!!document.querySelector('.modal-bg.open:not(#welcome)');   // l'accueil n'empêche pas une mise à jour
+
+  // ---- APK : démarrage confirmé (sinon LiveUpdate revient à la version précédente) + bouton retour ----
+  const ESSAI='meca-maj-essai';
+  const essai={lire(){try{return localStorage.getItem(ESSAI);}catch(e){return null;}},
+    noter(v){try{v?localStorage.setItem(ESSAI,v):localStorage.removeItem(ESSAI);}catch(e){}}};
+  if(natif()){
+    try{plugin('LiveUpdate').ready().catch(()=>{});}catch(e){}
+    if(essai.lire()===VERSION)essai.noter(null);
+    try{plugin('App').addListener('backButton',()=>{
+      const m=document.querySelector('.modal-bg.open');
+      if(m){m.classList.remove('open');return;}
+      plugin('App').exitApp();
+    });}catch(e){}
+  }
+
+  // ---- recherche de version ----
+  const plusRecente=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
+    for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
+  async function buildInstalle(){try{const i=await plugin('App').getInfo();return +i.build||0;}catch(e){return 0;}}
+  async function versionPubliee(){
+    const r=await fetch(natif()?VERSION_DEPOT+'?t='+Date.now():'./version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error('site injoignable ('+r.status+')');
+    const j=await r.json();return {version:String(j.version),natif:+j.natif||0};
+  }
+  async function dernierApk(){
+    const r=await fetch(`https://api.github.com/repos/${DEPOT}/releases/latest`,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(!r.ok)throw new Error('GitHub ne répond pas ('+r.status+')');
+    const j=await r.json();
+    const m=/^v([\d.]+)-b(\d+)$/.exec(j.tag_name||''),apk=(j.assets||[]).find(a=>/\.apk$/i.test(a.name));
+    if(!m||!apk)throw new Error('version publiée illisible');
+    return {version:m[1],build:+m[2],url:apk.browser_download_url};
+  }
+  async function chercher(){
+    const pub=await versionPubliee();
+    if(!natif())return plusRecente(pub.version,VERSION)?{type:'web',version:pub.version}:{type:'aucune'};
+    const build=await buildInstalle();
+    if(build<pub.natif){const a=await dernierApk();return {type:'apk',...a};}
+    if(plusRecente(pub.version,VERSION))return {type:'paquet',version:pub.version,
+      url:`https://github.com/${DEPOT}/releases/download/web-v${pub.version}/meca-web-${pub.version}.zip`};
+    return {type:'aucune'};
+  }
+  // ---- application ----
+  const prets=new Set();
+  async function preparerPaquet(r){
+    if(prets.has(r.version))return;
+    try{await plugin('LiveUpdate').downloadBundle({url:r.url,bundleId:r.version});}
+    catch(e){if(!/exist/i.test(String(e&&e.message)))throw e;}
+    await plugin('LiveUpdate').setNextBundle({bundleId:r.version});
+    prets.add(r.version);
+  }
+  const redemarrer=v=>{essai.noter(v);plugin('LiveUpdate').reload();};
+  async function rechargerWeb(){
+    toast('Mise à jour en cours…');
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(!reg)return location.reload();
+    let fait=false;const go=()=>{if(!fait){fait=true;location.reload();}};
+    navigator.serviceWorker.addEventListener('controllerchange',go);
+    try{await reg.update();}catch(e){}
+    setTimeout(go,reg.installing?60000:4000);
+  }
+  async function appliquer(r){
+    if(r.type==='web')return rechargerWeb();
+    if(r.type==='paquet'){
+      toast('Téléchargement de la version '+r.version+'…');
+      try{await preparerPaquet(r);toast('Redémarrage…');setTimeout(()=>redemarrer(r.version),400);}
+      catch(e){toast('Mise à jour impossible : '+(e.message||e));}
+      return;
+    }
+    if(r.type==='apk'){
+      if(confirm(`Nouvelle version ${r.version} à installer (partie Android du jeu).\n\nNe désinstalle pas l’appli avant : ta progression serait effacée (pense à « Copier ma sauvegarde » dans 💾 Circuits).\n\nTélécharger maintenant ?`))
+        location.href=r.url;
+    }
+  }
+  function bandeau(txt,action,clic){
+    let b=$('bandeau-maj');
+    if(!b){b=document.createElement('button');b.id='bandeau-maj';b.className='bandeau-maj';document.body.appendChild(b);}
+    b.innerHTML='';const sp=document.createElement('span');sp.textContent='🚂 '+txt;
+    const bb=document.createElement('b');bb.textContent=action;b.append(sp,bb);b.onclick=clic;
+  }
+  const masquerBandeau=()=>{const b=$('bandeau-maj');if(b)b.remove();};
+
+  // bouton « Rechercher une mise à jour »
+  $('maj-btn').onclick=async()=>{
+    const b=$('maj-btn');
+    if(!navigator.onLine)return toast('Pas de connexion : réessaie quand tu seras en ligne');
+    b.disabled=true;const txt=b.textContent;b.textContent='Recherche…';
+    try{
+      const r=await chercher();
+      if(r.type==='aucune'){toast(`Tu as la dernière version (${VERSION})`);masquerBandeau();}
+      else if(confirm(`Version ${r.version} disponible (tu as la ${VERSION}).\nTa progression est conservée.\n\nMettre à jour maintenant ?`))appliquer(r);
+      else bandeau(`Version ${r.version} disponible`,r.type==='apk'?'Installer':'Mettre à jour',()=>appliquer(r));
+    }catch(e){toast('Recherche impossible : '+e.message);}
+    finally{b.disabled=false;b.textContent=txt;}
+  };
+
+  // recherche automatique : au démarrage et à chaque retour dans l'appli (au plus 1 fois par heure)
+  const INTERVALLE=3600000;let derniere=0,enCours=false,touche=false;
+  ['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,()=>{touche=true;},{capture:true,passive:true}));
+  async function auto(force){
+    if(enCours||!navigator.onLine||(!force&&Date.now()-derniere<INTERVALLE))return 'ignoree';
+    enCours=true;derniere=Date.now();
+    try{
+      const r=await chercher();
+      if(r.type==='aucune'){masquerBandeau();return 'aucune';}
+      if(r.type==='paquet'){
+        if(essai.lire()===r.version)return 'refusee';   // déjà essayée sans démarrer : seulement via le bouton
+        await preparerPaquet(r);
+        if(!touche&&!modaleOuverte()){
+          toast(`Mise à jour vers la version ${r.version}…`);
+          await new Promise(o=>setTimeout(o,900));
+          if(!touche&&!modaleOuverte()){redemarrer(r.version);return 'appliquee';}
+        }
+        bandeau(`Version ${r.version} prête`,'Redémarrer',()=>redemarrer(r.version));return 'bandeau';
+      }
+      if(r.type==='web'&&!touche&&!modaleOuverte()){rechargerWeb();return 'appliquee';}
+      bandeau(`Version ${r.version} disponible`,r.type==='web'?'Mettre à jour':'Installer',()=>appliquer(r));
+      return 'bandeau';
+    }catch(e){return 'erreur';}finally{enCours=false;}
+  }
+  const auRetour=()=>{touche=false;setTimeout(()=>auto(false),1500);};
+  if(natif()){try{plugin('App').addListener('appStateChange',e=>{if(e&&e.isActive)auRetour();});}catch(e){}}
+  else document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')auRetour();});
+  addEventListener('online',()=>auto(false));
+  setTimeout(()=>auto(true),4000);
+  window.MecaMaj={auto,chercher};
+
+  // ---- sauvegarde complète (copier / importer) ----
+  const CLES=k=>/^meca-/.test(k)&&k!==ESSAI;
+  $('bk-export').onclick=async()=>{
+    const data={};
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(CLES(k))data[k]=localStorage.getItem(k);}
+    const txt=JSON.stringify({app:'meca-jeu',v:VERSION,date:new Date().toISOString(),data});
+    const ta=$('bk-text');ta.hidden=false;ta.value=txt;$('bk-apply').hidden=true;
+    try{await navigator.clipboard.writeText(txt);$('bk-msg').textContent='✅ Sauvegarde copiée : colle-la dans une note ou un message pour la garder.';}
+    catch(e){ta.select();$('bk-msg').textContent='Sélectionne le texte ci-dessus et copie-le pour garder ta sauvegarde.';}
+  };
+  $('bk-import').onclick=()=>{
+    const ta=$('bk-text');ta.hidden=false;ta.value='';ta.placeholder='Colle ici le texte de ta sauvegarde…';
+    $('bk-apply').hidden=false;$('bk-msg').textContent='';ta.focus();
+  };
+  $('bk-apply').onclick=()=>{
+    let o;
+    try{o=JSON.parse($('bk-text').value.trim());}catch(e){$('bk-msg').textContent='❌ Texte illisible : vérifie que tu as tout collé.';return;}
+    if(!o||o.app!=='meca-jeu'||typeof o.data!=='object'||!o.data){$('bk-msg').textContent='❌ Ce n’est pas une sauvegarde de Trains méca.';return;}
+    const ent=Object.entries(o.data).filter(([k,v])=>CLES(k)&&typeof v==='string');
+    if(!ent.length){$('bk-msg').textContent='❌ Sauvegarde vide.';return;}
+    if(!confirm('Remplacer ta progression actuelle par cette sauvegarde ?'))return;
+    try{
+      for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(CLES(k))localStorage.removeItem(k);}
+      ent.forEach(([k,v])=>localStorage.setItem(k,v));
+    }catch(e){$('bk-msg').textContent='❌ Écriture impossible : '+e.message;return;}
+    location.reload();
+  };
+})();
 </script>
 </body>
 </html>

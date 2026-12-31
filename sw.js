@@ -1,6 +1,6 @@
 // Service worker : met en cache les fichiers pour le hors-ligne et l'installation PWA.
-const CACHE='meca-v43';
-const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
+const CACHE='meca-v44';
+const FILES=['./','./index.html','./manifest.json','./favicon.ico','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-192.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon-32.png'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));

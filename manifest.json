@@ -1,7 +1,8 @@
 {
-  "name": "Constructeur de Route",
-  "short_name": "Meca",
-  "description": "Construis un circuit, lance les voitures et évite les collisions.",
+  "id": "/Meca-jeu/",
+  "name": "Constructeur de Rails",
+  "short_name": "Trains méca",
+  "description": "Pose des rails, aiguille les trains et évite les collisions : aventure, défi du jour et parties libres.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,17 +11,9 @@
   "theme_color": "#1a2238",
   "lang": "fr",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }

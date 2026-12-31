@@ -7,10 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Meca">
+<meta name="apple-mobile-web-app-title" content="Trains méca">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Constructeur de Rails</title>
 <style>
   :root{
@@ -52,9 +53,11 @@
   }
   .cell{
     width:var(--ts);height:var(--ts);
-    background:var(--grass);position:relative;cursor:pointer;
+    background-color:var(--grass);position:relative;cursor:pointer;
+    background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.5px),radial-gradient(rgba(0,0,0,.08) 1px,transparent 1.5px);
+    background-size:9px 9px,13px 13px;background-position:0 0,4px 6px;
   }
-  .cell.alt{background:var(--grass2)}
+  .cell.alt{background-color:var(--grass2)}
   .cell:active{filter:brightness(1.3)}
   .cell svg{width:100%;height:100%;display:block}
   .cell.start,.cell.end{outline:2px solid;outline-offset:-2px;border-radius:3px}
@@ -62,13 +65,24 @@
   .cell.live-switch{box-shadow:inset 0 0 0 2px rgba(244,211,94,.5);animation:swpulse 1.6s ease-in-out infinite}
   @keyframes swpulse{50%{box-shadow:inset 0 0 0 3px rgba(244,211,94,.95)}}
   .cell.switched{filter:brightness(1.7)}
-  .pickup{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:calc(var(--ts)*0.55);pointer-events:none;z-index:2;
-    filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));animation:pkbob 1.4s ease-in-out infinite}
-  @keyframes pkbob{50%{transform:translateY(-2px)}}
-  .cell.water{background:#12314e}
-  .water-emoji{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:calc(var(--ts)*0.5);opacity:.75;pointer-events:none}
+  .pickup{position:absolute;inset:0;pointer-events:none;z-index:2;
+    filter:drop-shadow(0 0 3px rgba(255,236,150,.9));animation:pkglow 1.4s ease-in-out infinite}
+  .pickup svg{width:100%;height:100%;display:block}
+  @keyframes pkglow{50%{filter:drop-shadow(0 0 1px rgba(255,236,150,.3))}}
+  /* fleuve : eau animée */
+  .cell.water{background-color:#1f5f96;
+    background-image:repeating-linear-gradient(120deg,rgba(255,255,255,.13) 0 2px,transparent 2px 11px),
+      linear-gradient(160deg,#2a74b0,#174a7c);
+    background-size:28px 28px,100% 100%;animation:flow 2.6s linear infinite}
+  @keyframes flow{to{background-position:28px 0,0 0}}
+  /* gares : quai teinté à la couleur du train */
+  .cell.station{box-shadow:inset 0 0 0 2px var(--st);
+    background-image:linear-gradient(color-mix(in srgb,var(--st) 30%,transparent),color-mix(in srgb,var(--st) 30%,transparent))}
+  .cell.station.via{box-shadow:none;outline:2px dashed var(--st);outline-offset:-3px}
+  /* rails fixes (niveaux) : un peu plus sombres, non modifiables */
+  .cell.fixed svg{filter:brightness(.82) saturate(.8)}
+  .cell.fixed::after{content:'';position:absolute;right:2px;bottom:2px;width:5px;height:5px;border-radius:50%;
+    background:#c9d2e3;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
   #home-btn,#snd-btn{background:none;font-size:18px;padding:2px 6px;vertical-align:middle}
   .cell.drag-path{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
   .cell.drag-path svg{opacity:.85}
@@ -97,11 +111,53 @@
   .size-btn{flex:1;padding:9px 4px;font-size:13px;background:var(--grid)}
   .size-btn.active{background:var(--roadline);color:#1a1a1a}
   #w-resume{background:var(--grid);font-size:13px;padding:10px}
+  .wmodal{overflow-y:auto}
+  .adv-btn{width:100%;display:flex;flex-direction:column;gap:3px;align-items:center;font-size:16px;padding:12px;
+    background:linear-gradient(135deg,#43aa8b,#2f7fb8)}
+  .adv-btn small{font-size:11px;font-weight:normal;opacity:.9}
+  .obst-ctrl{display:flex;align-items:center;gap:10px;flex:1}
+  /* panneau de mission (Aventure) */
+  .mission{background:linear-gradient(135deg,#2b3a63,#24304f);border:1px solid #3c4d7c;border-radius:12px;
+    padding:9px 11px;display:flex;flex-direction:column;gap:5px}
+  .mission[hidden]{display:none}
+  .m-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
+  .m-head b{color:var(--roadline);text-wrap:balance}
+  #m-count{font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .m-text{font-size:12.5px;line-height:1.4;text-wrap:pretty}
+  .m-text b{color:#ffe08a}
+  .m-foot{display:flex;gap:8px;align-items:center}
+  .m-btn{font-size:11px;padding:6px 10px;background:#3a4a72;flex:none;min-height:32px}
+  .m-hint{font-size:12px;color:#ffe08a;line-height:1.35}
+  /* choix du niveau */
+  .lmodal{max-width:380px}
+  .levels-list{overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+  .ch-title{font-size:12px;color:var(--muted);font-weight:bold;margin-bottom:6px}
+  .lv-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .lv-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;min-height:64px;
+    background:var(--grid);border:2px solid transparent;font-size:13px}
+  .lv-btn small{font-size:10px;font-weight:normal;color:var(--muted);line-height:1.15;text-align:center}
+  .lv-btn .st{font-size:12px;letter-spacing:1px}
+  .lv-btn.done{border-color:#43aa8b}
+  .lv-btn.next{border-color:var(--roadline);box-shadow:0 0 0 2px rgba(244,211,94,.3)}
+  .lv-btn:disabled{opacity:.45}
+  /* écran de résultat */
+  .rmodal{align-items:center;text-align:center;max-width:320px}
+  .r-title{font-size:22px;font-weight:bold;text-wrap:balance}
+  .r-stars{font-size:44px;letter-spacing:4px;line-height:1.1}
+  .r-stars span{display:inline-block;animation:starpop .45s cubic-bezier(.2,1.6,.4,1) both}
+  .r-stars span.off{filter:grayscale(1) brightness(.5)}
+  @keyframes starpop{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:scale(1);opacity:1}}
+  .r-text{font-size:13px;color:var(--muted);line-height:1.45;font-variant-numeric:tabular-nums;text-wrap:pretty}
+  .r-text b{color:var(--txt)}
+  .r-btns{display:flex;flex-direction:column;gap:7px;width:100%}
+  .r-btns button{padding:12px;font-size:14px}
+  .r-btns .main{background:var(--green)}
   .badge{
-    position:absolute;top:1px;left:1px;font-size:9px;font-weight:bold;
-    background:rgba(0,0,0,.55);padding:0 3px;border-radius:3px;z-index:5;
-    pointer-events:none;
+    position:absolute;top:2px;left:2px;font-size:max(9px,calc(var(--ts)*.22));font-weight:bold;line-height:1.15;
+    background:var(--st,#333);color:#fff;padding:0 4px;border-radius:6px;z-index:5;
+    pointer-events:none;box-shadow:0 1px 2px rgba(0,0,0,.5);font-variant-numeric:tabular-nums;
   }
+  .badge.dark{color:#1a1a1a}
 
   .arrow{
     position:absolute;width:calc(var(--ts) * .42);height:calc(var(--ts) * .42);
@@ -118,12 +174,13 @@
     transition:transform .36s linear;
   }
   .car-sprite .halo{
-    position:absolute;width:calc(var(--ts) * .82);height:calc(var(--ts) * .82);
-    border-radius:50%;background:var(--halo,#888);opacity:.55;
-    box-shadow:0 0 6px 2px var(--halo,#888);z-index:-1;
+    position:absolute;width:calc(var(--ts) * .9);height:calc(var(--ts) * .9);
+    border-radius:50%;background:radial-gradient(var(--halo,#888) 0,transparent 70%);opacity:.35;z-index:-1;
   }
-  .car-sprite.wagon .halo{width:calc(var(--ts) * .68);height:calc(var(--ts) * .68);opacity:.45}
-  .car-sprite .body{font-size:calc(var(--ts) * .6);filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:transform .15s linear;display:inline-block;position:relative;z-index:1}
+  .car-sprite.wagon .halo{opacity:.2}
+  .car-sprite .body{width:100%;height:100%;display:block;position:relative;z-index:1;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));transition:transform .15s linear}
+  .car-sprite .body svg{width:100%;height:100%;display:block}
   /* explosion de collision */
   .boom{
     position:absolute;width:var(--ts);height:var(--ts);z-index:30;pointer-events:none;
@@ -136,7 +193,8 @@
     30%{transform:scale(1.4) rotate(15deg);opacity:1}
     100%{transform:scale(1.8) rotate(-10deg);opacity:0}
   }
-  .car-sprite.crashed .body{animation:shake .3s ease-in-out 3}
+  .car-sprite.crashed .body svg{animation:shake .3s ease-in-out 3}
+  .car-sprite.crashed{filter:sepia(.6) brightness(.75)}
   @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
   /* débris persistants après explosion */
   .debris{
@@ -150,8 +208,8 @@
   .boom.big{font-size:calc(var(--ts) * 1.4);animation:boom 1s ease-out forwards}
   /* fond rouge clignotant : cul-de-sac */
   .cell.deadend-flash{animation:deadend 0.6s ease-in-out infinite}
-  .cell.obstacle{background:#3a5232;display:flex;align-items:center;justify-content:center;cursor:not-allowed}
-  .obstacle-emoji{font-size:calc(var(--ts) * .62);pointer-events:none}
+  .cell.obstacle{background:#3d5a34;display:flex;align-items:center;justify-content:center;cursor:not-allowed}
+  .obstacle-emoji{font-size:calc(var(--ts) * .66);pointer-events:none;filter:drop-shadow(1px 3px 2px rgba(0,0,0,.45))}
   .fx-layer{position:fixed;inset:0;z-index:200;pointer-events:none;overflow:hidden}
   .confetti{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
   @keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:.9}}
@@ -160,8 +218,8 @@
   .screen-flash{position:absolute;inset:0;background:#ffffff;opacity:0;animation:sflash .4s ease-out 2}
   @keyframes sflash{0%,100%{opacity:0}50%{opacity:.35}}
   @keyframes deadend{
-    0%,100%{background:var(--grass)}
-    50%{background:#c83a3a}
+    0%,100%{background-color:var(--grass)}
+    50%{background-color:#c83a3a}
   }
 
 
@@ -203,7 +261,8 @@
     max-height:85vh;display:flex;flex-direction:column;gap:10px;
     box-shadow:0 12px 30px rgba(0,0,0,.5)}
   .modal h3{font-size:16px}
-  .modal .close-x{position:absolute;background:none;font-size:20px;padding:4px 8px}
+  .modal{position:relative}
+  .modal .close-x{position:absolute;top:8px;right:8px;background:none;font-size:20px;padding:4px 8px;min-width:44px;min-height:44px}
   .modal-header{display:flex;justify-content:space-between;align-items:center}
   .save-row{display:flex;gap:6px}
   .save-row input{flex:1;background:var(--grid);color:var(--txt);border:none;
@@ -259,6 +318,12 @@
   </div>
 
   <div class="controls">
+    <div id="mission" class="mission" hidden>
+      <div class="m-head"><b id="m-title"></b><span id="m-count"></span></div>
+      <div id="m-text" class="m-text"></div>
+      <div class="m-foot"><button id="m-hint-btn" class="m-btn">💡 Indice</button>
+        <span id="m-hint" class="m-hint" hidden></span></div>
+    </div>
     <div class="palette" id="palette"></div>
     <div class="play-row">
       <button id="go" class="btn-go">▶ Lancer</button>
@@ -273,9 +338,9 @@
       <button id="clear">🗑️ Effacer</button>
       <button id="save">💾 Circuits</button>
     </div>
-    <div class="obst-row">
-      <span class="obst-label">Obstacles : <b id="obst-val">36</b></span>
-      <input type="range" id="obst-slider" min="36" max="60" value="36" step="2">
+    <div class="obst-row" id="obst-row">
+      <span id="obst-ctrl" class="obst-ctrl"><span class="obst-label">Obstacles : <b id="obst-val">36</b></span>
+      <input type="range" id="obst-slider" min="36" max="60" value="36" step="2" aria-label="Nombre d'obstacles"></span>
       <span class="obst-label">🛤️ <b id="tiles">0</b></span>
     </div>
     <div class="speed" id="trains-row">
@@ -294,8 +359,8 @@
       <button class="speed-btn active" data-mult="1">Normal</button>
       <button class="speed-btn" data-mult="0.5">🐇 Rapide</button>
     </div>
-    <details class="help"><summary>❓ Comment jouer</summary>
-    <p class="hint">🚂 <b>rouge</b> A1→B1 &nbsp;•&nbsp; 🚂 <b>bleu</b> A2→B2 &nbsp;•&nbsp; 🚂 <b>jaune</b> A3→B3. <b>Obstacles</b> place les gares, <b>à toi de tracer les rails</b>. <b>Glisse le doigt</b> pour tracer une voie (droites, virages, ponts, croisements automatiques) • <b>Touche</b> : poser la tuile choisie • <b>Re-touche</b> : pivoter • <b>Appui long</b> : sortie des T/Y • <b>↩️</b> : annuler. <b>Pendant la course</b>, touche un aiguillage T/Y (surligné ✨) pour inverser sa prochaine sortie ! Chaque train = loco + wagons (réglables 1→5). Évite les collisions 💥 — <b>les épaves bloquent la voie</b> ! Moins de tuiles = plus d'étoiles ⭐. <b>📅</b> un défi du jour identique pour tous, sur l'accueil. <b>🔊</b> : son. <b>🏠</b> : changer de scénario (fleuve 🌊, gare C 🟠, collecte 🚃) ou de taille de carte.</p></details>
+    <details class="help"><summary>❓ Comment jouer · <span id="app-version"></span></summary>
+    <p class="hint">🚂 <b>rouge</b> A1→B1 &nbsp;•&nbsp; 🚂 <b>bleu</b> A2→B2 &nbsp;•&nbsp; 🚂 <b>jaune</b> A3→B3. <b>Obstacles</b> place les gares, <b>à toi de tracer les rails</b>. <b>Glisse le doigt</b> pour tracer une voie (droites, virages, ponts, croisements automatiques) • <b>Touche</b> : poser la tuile choisie • <b>Re-touche</b> : pivoter • <b>Appui long</b> : sortie des T/Y • <b>↩️</b> : annuler. <b>Pendant la course</b>, touche un aiguillage T/Y (surligné ✨) pour inverser sa prochaine sortie ! Chaque train = loco + wagons (réglables 1→5). Évite les collisions 💥 — <b>les épaves bloquent la voie</b> ! Moins de tuiles = plus d'étoiles ⭐. <b>📅</b> un défi du jour identique pour tous, sur l'accueil. <b>🔊</b> : son. <b>🏠</b> : accueil — <b>🗺️ Aventure</b> (niveaux à débloquer, ⭐ selon le nombre de rails), défi du jour, parties libres (fleuve 🌊, gare C 🟠, collecte 🚃) et taille de carte. <b>🗑️ Effacer</b> retire tes rails mais garde la carte. Les rails à point gris sont fixes.<br><small>Icône : Twemoji (CC-BY 4.0)</small></p></details>
   </div>
 
   <!-- Modale Circuits -->
@@ -313,12 +378,31 @@
     </div>
   </div>
 
+  <!-- Aventure : choix du niveau -->
+  <div class="modal-bg" id="levels">
+    <div class="modal lmodal">
+      <div class="modal-header"><h3>🗺️ Aventure</h3><button class="close-x" id="levels-close" aria-label="Fermer">✕</button></div>
+      <div id="levels-list" class="levels-list"></div>
+    </div>
+  </div>
+
+  <!-- Résultat d'une course réussie -->
+  <div class="modal-bg" id="result">
+    <div class="modal rmodal">
+      <div id="r-title" class="r-title"></div>
+      <div id="r-stars" class="r-stars"></div>
+      <div id="r-text" class="r-text"></div>
+      <div id="r-btns" class="r-btns"></div>
+    </div>
+  </div>
+
   <!-- Écran d'accueil : choix du scénario et de la taille -->
   <div class="modal-bg" id="welcome">
     <div class="modal wmodal">
       <h3 style="text-align:center">🚂 Constructeur de Rails</h3>
+      <button id="w-adv" class="adv-btn">🗺️ Aventure<small id="adv-info"></small></button>
       <button id="w-daily" class="daily-btn">📅 Défi du jour<small id="daily-info"></small></button>
-      <p class="wsub">Ou choisis ton scénario :</p>
+      <p class="wsub">Ou partie libre, choisis ton scénario :</p>
       <div class="scen active" data-sc="classic">
         <span class="scen-ico">🛤️</span>
         <span><b>Classique</b><br><small>Relie chaque gare A à sa gare B.</small></span>
@@ -348,6 +432,8 @@
 
 <script>
 (function(){
+  const VERSION='2.0.0';
+  document.getElementById('app-version').textContent='v'+VERSION;
   let COLS=10, ROWS=10;
   // Scénario courant : 'classic' | 'river' (fleuve & ponts limités) | 'via' (gare intermédiaire C)
   let scenario='classic';
@@ -477,7 +563,7 @@
   let selectedType='straight', eraseMode=false, running=false;
   let speedMult=1;
   let paused=false;
-  let resumeFn=null;
+  let resumeQueue=[];   // actions en attente pendant la pause (toutes rejouées à la reprise)
   let raceToken=0;
   const lastRot={};
   let grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));
@@ -487,6 +573,8 @@
   let water=Array.from({length:ROWS},()=>Array(COLS).fill(false));
 
   // Trois trains ; positions gare départ/arrivée tirées au sort.
+  const TYPE_CODE={straight:'s',turn:'t',tee:'T',tee_l:'L',cross:'x',dcurve:'d',ycurve:'y',bridge:'p'};
+  const CODE_TYPE=Object.fromEntries(Object.entries(TYPE_CODE).map(([k,v])=>[v,k]));
   const MAXWAGONS=5;      // nombre maxi de wagons (sprites pré-créés)
   let nWagons=2;          // nombre de wagons réglable (1 à 5)
   const CARS=[
@@ -494,13 +582,126 @@
     {id:1, name:'Bleu',  color:'#4d8cee', emoji:'🚂', start:{r:0,c:0}, end:{r:ROWS-1,c:COLS-1}},
     {id:2, name:'Jaune', color:'#f4c430', emoji:'🚂', start:{r:0,c:Math.floor(COLS/2)}, end:{r:ROWS-1,c:Math.floor(COLS/2)}}
   ];
-  const WAGON_EMOJI='🚃';
+  // ---- Dessins vus de dessus (orientés vers le Nord ; tournés selon le sens de marche) ----
+  function shade(hex,f){   // f>0 éclaircit vers le blanc, f<0 assombrit vers le noir
+    const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
+    const t=f<0?0:255,a=Math.abs(f);
+    r=Math.round(r+(t-r)*a);g=Math.round(g+(t-g)*a);b=Math.round(b+(t-b)*a);
+    return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1);
+  }
+  function locoSVG(col,id){
+    const g='lg'+id;
+    return `<svg viewBox="0 0 20 20"><defs><linearGradient id="${g}" x1="0" x2="1">
+      <stop offset="0" stop-color="${shade(col,-.45)}"/><stop offset=".45" stop-color="${shade(col,.25)}"/>
+      <stop offset="1" stop-color="${shade(col,-.5)}"/></linearGradient></defs>
+      <rect x="4.6" y="1.3" width="10.8" height="17.6" rx="2" fill="#26262b"/>
+      <rect x="4.2" y=".6" width="11.6" height="1.5" rx=".6" fill="#3a3a40"/>
+      <circle cx="5.6" cy="1.3" r=".75" fill="#9aa0a8"/><circle cx="14.4" cy="1.3" r=".75" fill="#9aa0a8"/>
+      <rect x="6" y="1.9" width="8" height="10.4" rx="3.6" fill="url(#${g})"/>
+      <rect x="6" y="5" width="8" height=".55" fill="${shade(col,-.55)}"/><rect x="6" y="8.4" width="8" height=".55" fill="${shade(col,-.55)}"/>
+      <circle cx="10" cy="3.7" r="1.75" fill="#151517"/><circle cx="10" cy="3.7" r=".95" fill="#3b3b40"/>
+      <circle cx="10" cy="7.1" r="1.15" fill="#e2b650" stroke="#8c6a1e" stroke-width=".35"/>
+      <circle cx="10" cy="1.25" r=".55" fill="#fff2b8"/>
+      <rect x="5.2" y="12" width="9.6" height="6.6" rx="1" fill="${shade(col,-.35)}"/>
+      <rect x="5.9" y="12.6" width="8.2" height="5.4" rx=".8" fill="${shade(col,.15)}"/>
+      <rect x="6.6" y="13.3" width="6.8" height=".5" fill="${shade(col,.45)}"/>
+    </svg>`;
+  }
+  function wagonSVG(col,neutral){
+    const body=neutral?'#8b7d6b':shade(col,.12), edge=neutral?'#5b4f42':shade(col,-.4), stripe=neutral?'#a89985':shade(col,.42);
+    return `<svg viewBox="0 0 20 20">
+      <rect x="9.2" y=".2" width="1.6" height="2.2" fill="#303035"/><rect x="9.2" y="17.6" width="1.6" height="2.2" fill="#303035"/>
+      <rect x="5" y="1.8" width="10" height="16.4" rx="1.4" fill="${edge}"/>
+      <rect x="5.7" y="2.5" width="8.6" height="15" rx="1" fill="${body}"/>
+      <rect x="6.4" y="4.6" width="7.2" height=".6" fill="${stripe}"/><rect x="6.4" y="9.7" width="7.2" height=".6" fill="${stripe}"/>
+      <rect x="6.4" y="14.8" width="7.2" height=".6" fill="${stripe}"/>
+    </svg>`;
+  }
+  // oriente un élément (0=N,1=E,2=S,3=O) en tournant toujours par le plus court chemin
+  function setDir(el,d){
+    const b=el.querySelector('.body');if(!b||d==null)return;
+    let target=d*90;const prev=parseFloat(el.dataset.ang);
+    if(!isNaN(prev)){const delta=((target-prev)%360+540)%360-180;target=prev+delta;}
+    el.dataset.ang=target;b.style.transform=`rotate(${target}deg)`;
+  }
   // Nombre de trains actifs (difficulté). Les trains au-delà sont ignorés.
   let nTrains=3;
   // Wagons à collecter (scénario 'collect') : liste de {r,c} posés sur la carte
   let pickups=[];
   const pickupAt=(r,c)=>pickups.some(p=>p.r===r&&p.c===c);
   const activeCars=()=>CARS.slice(0,nTrains);
+
+  // ============== AVENTURE : niveaux conçus à la main ==============
+  // Carte : '.' herbe, '^' montagne, 'T' forêt, 'h' village, '~' eau,
+  // '1' '2' '3' gare de départ A du train 1/2/3, 'a' 'b' 'c' gare d'arrivée B, 'x' 'y' 'z' gare de passage C,
+  // 'w' wagon garé à ramasser. fixed : rails déjà posés (non modifiables) « ligne,colonne,code ».
+  // par : nombre de tuiles posées par le joueur pour 3 étoiles.
+  const LEVELS=[
+    {id:'1-1',ch:0,title:'Première ligne',trains:1,wagons:1,par:6,tiles:['straight','turn'],
+     intro:'Relie la gare A1 à la gare B1 : <b>glisse le doigt</b> de A1 jusqu\u2019à B1 pour poser les rails, puis appuie sur <b>▶ Lancer</b>.',
+     hint:'Une seule ligne droite suffit : pose aussi un rail sur les deux gares.',
+     map:['......','..^...','1....a','...T..','......']},
+    {id:'1-2',ch:0,title:'Le virage',trains:1,wagons:1,par:11,tiles:['straight','turn'],
+     intro:'Pour tourner, change simplement de direction en glissant : le virage se pose tout seul.',
+     hint:'Longe le bord de la carte : à droite, puis vers le haut.',
+     map:['.....a','..^^..','..^^..','..^...','......','1.....']},
+    {id:'1-3',ch:0,title:'La forêt',trains:1,wagons:2,par:25,tiles:['straight','turn'],
+     intro:'La forêt barre le passage : trouve le chemin qui serpente jusqu\u2019à B1.',
+     hint:'Suis les trouées de la forêt, une rangée après l\u2019autre.',
+     map:['1......','TTTTT..','.......','..TTTTT','.......','TTTTT..','a......']},
+    {id:'2-1',ch:1,title:'Le croisement',trains:2,wagons:2,par:17,tiles:['straight','turn','cross'],
+     intro:'Deux trains, deux lignes qui se coupent. Le <b>croisement ✚</b> se pose tout seul quand ta voie coupe l\u2019autre… mais si les deux trains y arrivent en même temps : 💥 !',
+     hint:'Un détour retarde un train : fais faire un crochet à l\u2019un des deux pour qu\u2019il passe après l\u2019autre (le train entier, wagons compris).',
+     map:['...2...','.......','.^...^.','1.....a','.^...^.','.......','...b...']},
+    {id:'2-2',ch:1,title:'L\u2019aiguillage',trains:2,wagons:1,par:12,tiles:['straight','turn'],
+     fixed:['1,3,T0','1,4,s1f','1,5,s1f','1,6,L0'],
+     intro:'Les deux trains partagent la voie du milieu (rails déjà posés). À l\u2019aiguillage de droite, le <b>1er</b> train qui arrive prend la sortie <b>1</b>, le suivant la sortie <b>2</b>.',
+     hint:'Le train bleu arrive vite par son couloir : il doit passer en premier. Retarde le rouge avec un petit crochet avant la voie commune.',
+     map:['TTTTTTTT','1......b','....^^.^','^^^.^^.^','^^^2^^a^']},
+    {id:'2-3',ch:1,title:'Inverser l\u2019aiguillage',trains:2,wagons:1,par:12,tiles:['straight','turn'],
+     fixed:['1,3,T0','1,4,s1f','1,5,s1f','1,6,L0'],
+     intro:'Cette fois, le premier train arrivé doit prendre la <b>branche</b>. <b>Appui long</b> sur un aiguillage = inverser ses sorties (1 ↔ 2).',
+     hint:'Fais un appui long sur l\u2019aiguillage de droite, puis retarde le train rouge comme au niveau précédent.',
+     map:['hhTTTThh','1......a','....TT.T','TTT.TT.T','TTT2TTbT']},
+    {id:'3-1',ch:2,title:'Le pont',trains:1,wagons:2,par:13,tiles:['straight','turn','bridge'],scen:'river',bridges:1,
+     intro:'Un fleuve coupe la carte. Seul le <b>pont</b> se pose sur l\u2019eau, en ligne droite… et tu n\u2019en as qu\u2019<b>un</b>.',
+     hint:'Cherche la rangée où l\u2019on peut arriver au bord de l\u2019eau des deux côtés.',
+     map:['1.T~...','.TT~.T.','..T~.T.','...~...','.T.~TT.','.T.~T..','...~..a']},
+    {id:'3-2',ch:2,title:'Un seul pont pour deux',trains:2,wagons:1,par:27,tiles:['straight','turn','bridge'],scen:'river',bridges:1,
+     fixed:['3,3,T0','3,5,L0'],
+     intro:'Un seul pont pour deux trains : ils se rejoignent avant le fleuve et se séparent après. Le premier arrivé à l\u2019aiguillage part tout droit (sortie 1).',
+     hint:'Pose le pont entre les deux aiguillages. Le rouge (en haut) doit passer en premier : allonge un peu le trajet du bleu.',
+     map:['1...~...a','.T..~.T..','.T..~.T..','....~....','.T..~.T..','.T..~.T..','2...~...b']},
+    {id:'4-1',ch:3,title:'Gare de passage',trains:1,wagons:2,par:13,tiles:['straight','turn'],scen:'via',
+     intro:'Le train doit d\u2019abord s\u2019arrêter à la gare <b>C1</b> (pointillés) avant de rejoindre B1. S\u2019il arrive en B1 trop tôt, il ne s\u2019arrête pas !',
+     hint:'Entre dans l\u2019enclos par le haut, ressors par le bas.',
+     map:['1......','.^^.^^.','.^...^.','.^.x.^.','.^...^.','.^^.^^.','......a']},
+    {id:'4-2',ch:3,title:'La collecte',trains:1,wagons:0,par:21,tiles:['straight','turn'],scen:'collect',
+     intro:'La locomotive part seule. Fais-la passer sur <b>tous les wagons garés</b> : elle les accroche et s\u2019allonge !',
+     hint:'Descends par la trouée de droite, puis serpente vers la gauche en passant sur chaque wagon.',
+     map:['1......','TTTTT..','.w...w.','..TTTT.','.w.....','TTT.TTT','a..w...']},
+    {id:'4-3',ch:3,title:'Heure de pointe',trains:3,wagons:1,par:24,tiles:['straight','turn','cross'],
+     intro:'Trois trains, deux croisements. À toi de trouver le bon décalage pour que personne ne se percute.',
+     hint:'Lance d\u2019abord tout droit et observe où ça coince. Un crochet du train rouge entre les deux croisements suffit.',
+     map:['..2..3..','........','.^....^.','........','1......a','........','.^....^.','..b..c..']}
+  ];
+  const CHAPTERS=['Premiers rails','Partager les voies','Le fleuve','Missions'];
+  const LEVEL_BY_ID=Object.fromEntries(LEVELS.map((L,i)=>[L.id,Object.assign(L,{idx:i})]));
+  let level=null;   // niveau d'Aventure en cours (null = partie libre ou défi du jour)
+  // progression : s = meilleures étoiles par niveau, b = record (moins de tuiles)
+  const ADV_KEY='meca-adv';
+  function loadAdv(){try{const a=JSON.parse(localStorage.getItem(ADV_KEY));if(a&&a.s&&a.b)return a;}catch(e){}return {s:{},b:{}};}
+  function saveAdv(a){try{localStorage.setItem(ADV_KEY,JSON.stringify(a));}catch(e){}}
+  const fixedAt=(r,c)=>{const g=grid[r]&&grid[r][c];return !!(g&&g.fixed);};
+  // code de tuile « s1 », « T0s », « L0f »… -> objet tuile
+  function parseTile(p){
+    const type=CODE_TYPE[p[0]];if(!type)return null;
+    const rt=parseInt(p[1],10);if(isNaN(rt))return null;
+    const fl=p.slice(2);
+    const t={type,rot:rt%4,order:0,swap:fl.includes('s')};
+    if(fl.includes('f'))t.fixed=true;
+    return t;
+  }
   function syncTrainsUI(){
     document.querySelectorAll('.train-btn').forEach(b=>
       b.classList.toggle('active',parseInt(b.dataset.n,10)===nTrains));
@@ -575,24 +776,36 @@
       if(grid[r][c]&&grid[r][c].type==='bridge')n++;
     return n;
   }
+  // tuiles proposées : celles du niveau en Aventure, sinon toutes (le pont seulement avec un fleuve)
+  function allowedTypes(){
+    if(level)return level.tiles;
+    return Object.keys(TYPES).filter(t=>t!=='bridge'||scenario==='river');
+  }
   function syncScenarioUI(){
-    // la tuile Pont n'apparaît que dans le scénario fleuve
-    ptileEls.bridge.style.display = scenario==='river' ? '' : 'none';
-    // 8 colonnes quand le pont est visible : la palette tient sur une seule rangée
-    palette.style.gridTemplateColumns=`repeat(${scenario==='river'?8:7},1fr)`;
-    if(scenario!=='river' && selectedType==='bridge'){
-      selectedType='straight';
+    const allowed=allowedTypes();
+    Object.keys(TYPES).forEach(t=>{ptileEls[t].style.display=allowed.includes(t)?'':'none';});
+    // une seule rangée ; au moins 5 colonnes pour garder des tuiles de taille raisonnable
+    palette.style.gridTemplateColumns=`repeat(${Math.max(5,allowed.length)},1fr)`;
+    if(!allowed.includes(selectedType)){
+      selectedType=allowed[0];
       document.querySelectorAll('.ptile').forEach(x=>x.classList.remove('active'));
-      ptileEls.straight.classList.add('active');
+      ptileEls[selectedType].classList.add('active');
     }
     const lb=document.getElementById('scen-label');
     if(lb){
       const names={classic:'🛤️ Classique',river:'🌊 Fleuve',via:'🟠 Gare C',collect:'🚃 Collecte'};
-      lb.textContent=(dailyDate?'📅 Défi du jour · ':'')+`${names[scenario]||''} · ${ROWS}×${COLS}`;
+      lb.textContent=level?`🗺️ Aventure · niveau ${level.id} · ${level.title}`
+        :(dailyDate?'📅 Défi du jour · ':'')+`${names[scenario]||''} · ${ROWS}×${COLS}`;
     }
     // en collecte, le train part loco seule : le réglage wagons ne s'applique pas
     const wr=document.getElementById('wagons-row');
-    if(wr)wr.style.display = scenario==='collect' ? 'none' : '';
+    if(wr)wr.style.display = (scenario==='collect'||level) ? 'none' : '';
+    // en Aventure : la carte est imposée (pas de curseur d'obstacles, de nombre de trains…)
+    const adv=!!level;
+    document.getElementById('obst-row').style.display=adv?'none':'';
+    document.getElementById('trains-row').style.display=adv?'none':'';
+    document.getElementById('gen-obst').textContent=adv?'🗺️ Niveaux':'🎲 Nouvelle carte';
+    showMission();
   }
 
   // repère un point (start/end) -> {carIndex, kind} pour le marquage
@@ -663,7 +876,7 @@
     const wg=document.createElement('div');
     wg.className='car-sprite wagon';wg.style.display='none';
     wg.style.setProperty('--halo',car.color);
-    wg.innerHTML=`<span class="halo"></span><span class="body">${WAGON_EMOJI}</span>`;
+    wg.innerHTML=`<span class="halo"></span><span class="body">${wagonSVG(car.color)}</span>`;
     board.appendChild(wg);
     return wg;
   }
@@ -671,7 +884,7 @@
     const loco=document.createElement('div');
     loco.className='car-sprite';loco.style.display='none';
     loco.style.setProperty('--halo',car.color);
-    loco.innerHTML=`<span class="halo"></span><span class="body">${car.emoji}</span>`;
+    loco.innerHTML=`<span class="halo"></span><span class="body">${locoSVG(car.color,car.id)}</span>`;
     board.appendChild(loco);
     const wagons=[];
     for(let w=0;w<MAXWAGONS;w++)wagons.push(makeWagonSprite(car));
@@ -706,7 +919,7 @@
   }
   function tileCount(){
     let n=0;
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c])n++;
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(grid[r][c]&&!grid[r][c].fixed)n++;
     return n;
   }
 
@@ -714,6 +927,11 @@
     if(obstacles[r][c])return;            // case obstacle : interdite
     if(eraseMode && !grid[r][c])return;   // rien à gommer : pas d'état empilé
     const cur=grid[r][c];
+    if(cur&&cur.fixed){
+      SFX.error();
+      flash(hasAlternance(cur.type)?'🔒 Rail fixe — appui long pour inverser l\u2019aiguillage (1 ↔ 2)':'🔒 Rail fixe : il fait partie du niveau','fail');
+      return;
+    }
     if(!eraseMode){
       // règles du fleuve : sur l'eau -> pont uniquement ; hors de l'eau -> pas de pont
       if(water[r][c] && selectedType!=='bridge'){
@@ -726,6 +944,7 @@
     }
     pushUndo();
     if(eraseMode){grid[r][c]=null;SFX.erase();draw();autosave();return;}
+    if(!allowedTypes().includes(selectedType)){SFX.error();flash('Tuile non disponible dans ce niveau','fail');return;}
     if(cur && cur.type===selectedType){
       SFX.rotate();
       // re-touche = pivoter (pour toutes les tuiles)
@@ -742,6 +961,7 @@
   // clic droit / appui long : sur T et X, change l'ordre des sorties ; sinon pivote
   function altAction(r,c){
     const cur=grid[r][c];if(!cur)return;
+    if(cur.fixed&&!hasAlternance(cur.type)){SFX.error();flash('🔒 Rail fixe : il fait partie du niveau','fail');return;}
     pushUndo();
     if(hasAlternance(cur.type)){
       // appui long sur un T : inverse l'ordre de l'alternance (1 ↔ 2)
@@ -768,30 +988,37 @@
       // eau (fleuve) ?
       if(water[r][c]){
         el.classList.add('water');
-        if(!cell)el.innerHTML='<span class="water-emoji">🌊</span>';
       }
       // marqueur départ/arrivée/passage ?
       const mk=markerAt(r,c);
       if(mk){
-        el.classList.add(mk.kind==='A'?'start':(mk.kind==='B'?'end':'via'));
-        el.style.outlineColor=mk.car.color;
-        el.insertAdjacentHTML('beforeend',`<span class="badge" style="color:${mk.car.color}">${mk.kind}${mk.car.id+1}</span>`);
+        el.classList.add('station',mk.kind==='A'?'start':(mk.kind==='B'?'end':'via'));
+        el.style.setProperty('--st',mk.car.color);
+        el.insertAdjacentHTML('beforeend',`<span class="badge${mk.car.id===2?' dark':''}">${mk.kind==='B'?'🏁':''}${mk.kind}${mk.car.id+1}</span>`);
       }
       if(cell){
         let ord=null;
         if(hasAlternance(cell.type)) ord=teeAlternance(cell);
         el.insertAdjacentHTML('afterbegin',tileSVG(cell.type,cell.rot,ord));
+        if(cell.fixed)el.classList.add('fixed');
       }
       // wagon garé (scénario collecte) : dessiné par-dessus le rail
-      if(pickupAt(r,c))el.insertAdjacentHTML('beforeend','<span class="pickup">🚃</span>');
+      if(pickupAt(r,c))el.insertAdjacentHTML('beforeend',pickupHTML(r,c));
     }
     const tc=document.getElementById('tiles');
     if(tc)tc.textContent=tileCount();
+    const mt=document.getElementById('m-count');
+    if(mt&&level){const best=loadAdv().b[level.id];
+      mt.textContent=`🛤️ ${tileCount()} tuile${tileCount()>1?'s':''} · ⭐⭐⭐ en ${level.par}`+(best?` · record ${best}`:'');}
     // compteur de ponts restants dans la palette
     if(scenario==='river'){
       const lb=ptileEls.bridge.querySelector('.pt-label');
       if(lb)lb.textContent=`Pont ×${Math.max(0,bridgeMax-bridgesUsed())}`;
     }
+  }
+  function pickupHTML(r,c){
+    const g=grid[r][c];const horiz=g&&openDirs(g).includes(1)&&openDirs(g).includes(3)&&!openDirs(g).includes(0);
+    return `<span class="pickup"><span style="display:block;width:100%;height:100%;transform:rotate(${horiz?90:0}deg)">${wagonSVG('#888888',true)}</span></span>`;
   }
   function redrawTeeWithPointer(r,c,relIn,ptr){
     const cell=grid[r][c];if(!cell||!hasAlternance(cell.type))return;
@@ -807,6 +1034,24 @@
   // Aiguillage manuel PENDANT la course : toucher un T/Y inverse sa prochaine sortie.
   // raceXPointer pointe sur l'état d'alternance de la course en cours (null hors course).
   let raceXPointer=null;
+  // Les aiguillages basculés pendant une course reviennent à leur réglage d'origine ensuite :
+  // le circuit construit reste identique d'une course à l'autre.
+  let raceSwapSnap=null;
+  function snapRaceSwaps(){
+    raceSwapSnap=[];
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      const g=grid[r][c];
+      if(g&&hasAlternance(g.type))raceSwapSnap.push({r,c,swap:!!g.swap});
+    }
+  }
+  function restoreRaceSwaps(){
+    if(!raceSwapSnap)return;
+    raceSwapSnap.forEach(o=>{
+      const g=grid[o.r]&&grid[o.r][o.c];
+      if(g&&hasAlternance(g.type)&&!!g.swap!==o.swap){g.swap=o.swap;redrawTeeWithPointer(o.r,o.c,ALT_IN[g.type],0);}
+    });
+    raceSwapSnap=null;
+  }
   function raceTap(r,c){
     const cell=grid[r][c];
     if(!cell||!hasAlternance(cell.type))return;
@@ -858,8 +1103,8 @@
         if(dOut<0 && cur && SIMPLE[cur.type]){const o=openDirs(cur).find(d=>d!==dIn);if(o!==undefined)dOut=o;}
         if(dOut<0)dOut=(dIn+2)%4; }
       let t=tileFor(dIn,dOut);
-      // tuile complexe existante (T, Y, X, double) : on n'y touche pas
-      if(cur && !SIMPLE[cur.type]) return {r:p.r,c:p.c,tile:null};
+      // tuile complexe existante (T, Y, X, double) ou rail fixe : on n'y touche pas
+      if(cur && (!SIMPLE[cur.type]||cur.fixed)) return {r:p.r,c:p.c,tile:null};
       // couper une droite perpendiculaire = croisement
       if(cur && cur.type==='straight' && t && t.type==='straight' && cur.rot%2!==t.rot%2)
         t={type:'cross',rot:0};
@@ -867,6 +1112,8 @@
         if(!t||t.type!=='straight')return {r:p.r,c:p.c,tile:null,bad:'🌊 Pas de virage sur l’eau : traverse en ligne droite.'};
         t={type:'bridge',rot:t.rot};
       }
+      if(t && !allowedTypes().includes(t.type))
+        return {r:p.r,c:p.c,tile:null,bad:`${({cross:'Croisement'})[t.type]||TYPES[t.type].name} : tuile non disponible dans ce niveau.`};
       // inchangé ?
       if(cur && t && cur.type===t.type && cur.rot%(t.type==='straight'||t.type==='bridge'?2:4)===t.rot%(t.type==='straight'||t.type==='bridge'?2:4))
         return {r:p.r,c:p.c,tile:null};
@@ -932,8 +1179,8 @@
     if(path.length<2)return;               // simple toucher : géré par le clic habituel
     dragJustEnded=true; setTimeout(()=>{dragJustEnded=false;},80);
     if(eraseMode){
-      const any=path.some(p=>grid[p.r][p.c]);
-      if(any){pushUndo();path.forEach(p=>{grid[p.r][p.c]=null;});SFX.erase();}
+      const del=path.filter(p=>grid[p.r][p.c]&&!grid[p.r][p.c].fixed);
+      if(del.length){pushUndo();del.forEach(p=>{grid[p.r][p.c]=null;});SFX.erase();}
       draw();autosave();return;
     }
     const plan=planPath(path);
@@ -960,13 +1207,14 @@
 
   // ============== SYSTÈME DE SAUVEGARDE ==============
   // Format : objet JSON {g:grille, o:obstacles, c:positions voitures}
-  const TYPE_CODE={straight:'s',turn:'t',tee:'T',tee_l:'L',cross:'x',dcurve:'d',ycurve:'y',bridge:'p'};
-  const CODE_TYPE=Object.fromEntries(Object.entries(TYPE_CODE).map(([k,v])=>[v,k]));
   function serializeGrid(){
     const cells=[];
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
       const g=grid[r][c];
-      cells.push(!g?'':(TYPE_CODE[g.type]+g.rot+(g.swap?'s':'')));
+      // pendant une course, on enregistre le réglage d'origine des aiguillages (pas les bascules de pilotage)
+      let sw=g&&g.swap;
+      if(g&&raceSwapSnap){const o=raceSwapSnap.find(x=>x.r===r&&x.c===c);if(o)sw=o.swap;}
+      cells.push(!g?'':(TYPE_CODE[g.type]+g.rot+(sw?'s':'')+(g.fixed?'f':'')));
     }
     const obs=[];
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)obs.push(obstacles[r][c]||'');
@@ -980,7 +1228,7 @@
     });
     return JSON.stringify({g:cells.join('|'), o:obs.join('|'), wt, c:cars,
       n:nTrains, w:nWagons, sc:scenario, R:ROWS, C:COLS, bm:bridgeMax,
-      pk:pickups.map(p=>p.r+','+p.c).join(';'), dd:dailyDate});
+      pk:pickups.map(p=>p.r+','+p.c).join(';'), dd:dailyDate, lv:level?level.id:null});
   }
   function deserializeGrid(str){
     if(!str||typeof str!=='string')return false;
@@ -994,10 +1242,8 @@
     const newGrid=Array.from({length:ROWS},()=>Array(COLS).fill(null));
     for(let i=0;i<parts.length;i++){
       const p=parts[i]; if(!p)continue;
-      const type=CODE_TYPE[p[0]]; if(!type)continue;
-      const rt=parseInt(p[1],10); if(isNaN(rt))continue;
-      const swap=p.length>2 && p[2]==='s';
-      newGrid[Math.floor(i/COLS)][i%COLS]={type,rot:rt,order:0,swap};
+      const t=parseTile(p); if(!t)continue;
+      newGrid[Math.floor(i/COLS)][i%COLS]=t;
     }
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)grid[r][c]=newGrid[r][c];
     // obstacles
@@ -1020,6 +1266,7 @@
     // scénario + ponts
     scenario=data.sc||'classic';
     dailyDate=data.dd||null;
+    level=(data.lv&&LEVEL_BY_ID[data.lv])||null;
     bridgeMax=data.bm||0;
     // wagons à collecter
     pickups=[];
@@ -1132,6 +1379,7 @@
       const prev=nTrains;
       nTrains=parseInt(b.dataset.n,10);
       pushUndo();
+      dailyDate=null;   // changer le nombre de trains fait quitter le défi du jour (règles imposées)
       // gares des trains qui ne jouent plus : effacées
       CARS.forEach((car,i)=>{if(i>=nTrains){car.start=null;car.end=null;car.via=null;}});
       // trains réactivés sans gares : on leur en attribue sans toucher au tracé
@@ -1139,7 +1387,7 @@
         flash('Pas de place pour les gares — clique sur 🎲 Nouvelle carte','fail');
       // en mode fleuve, le quota de ponts suit le nombre de trains
       if(scenario==='river')bridgeMax=Math.max(bridgeMax,nTrains+2);
-      syncTrainsUI();draw();autosave();
+      syncTrainsUI();syncScenarioUI();draw();autosave();
     };
   });
 
@@ -1163,7 +1411,7 @@
     };
   });
   function newGame(sc,size){
-    scenario=sc;dailyDate=null;
+    scenario=sc;dailyDate=null;level=null;
     bridgeMax = sc==='river' ? nTrains+2 : 0;
     if(size!==ROWS||size!==COLS)resizeBoard(size,size);
     else{
@@ -1173,7 +1421,11 @@
     undoStack.length=0;updateUndoBtn();
     if(sc==='river')genRiver();
     syncScenarioUI();
-    generateObstacles();   // place gares (+C), obstacles ; dessine et sauvegarde
+    // place gares (+C) et obstacles ; si la carte est trop chargée, on allège jusqu'à réussir
+    const keep=nObstacles;
+    let ok=generateObstacles();
+    for(let n=keep-6;!ok&&n>=12;n-=6){nObstacles=n;ok=generateObstacles();}
+    nObstacles=keep;
     welcomeEl.classList.remove('open');
   }
   // ============== DÉFI DU JOUR ==============
@@ -1236,7 +1488,7 @@
     selScen=scenario;selSize=ROWS;
     document.querySelectorAll('.scen').forEach(x=>x.classList.toggle('active',x.dataset.sc===selScen));
     document.querySelectorAll('.size-btn').forEach(x=>x.classList.toggle('active',parseInt(x.dataset.s,10)===selSize));
-    refreshDailyInfo();
+    refreshDailyInfo();refreshAdvInfo();
     welcomeEl.classList.add('open');
   };
   // au démarrage : accueil affiché ; « Reprendre » seulement si une partie existe
@@ -1244,7 +1496,7 @@
     let hasSave=false;
     try{hasSave=!!localStorage.getItem(AUTOSAVE_KEY);}catch(e){}
     document.getElementById('w-resume').style.display=hasSave?'':'none';
-    refreshDailyInfo();
+    refreshDailyInfo();refreshAdvInfo();
     welcomeEl.classList.add('open');
   }
   syncScenarioUI();
@@ -1267,6 +1519,7 @@
     if(running)return;
     nWagons=parseInt(wagonSlider.value,10);
     wagonVal.textContent=nWagons;
+    if(dailyDate){dailyDate=null;syncScenarioUI();}   // règles du défi du jour modifiées
     autosave();
   });
 
@@ -1289,7 +1542,7 @@
   const OBSTACLE_FAMILIES=[
     ['\u26f0\ufe0f','\ud83c\udfd4\ufe0f'],  // montagnes
     ['\ud83c\udf32','\ud83c\udf33'],         // forêt
-    ['\ud83c\udf0a']                          // lac / eau
+    ['\ud83c\udfe1','\ud83c\udfe0']           // village (ancien lac : se confondait avec le fleuve)
   ];
 
   // chemin aléatoire évitant les obstacles
@@ -1478,11 +1731,12 @@
       });
       for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){obstacles[r][c]=null;grid[r][c]=null;}
       obst.forEach(o=>{obstacles[o.r][o.c]=o.emoji;});
-      flash('\u26f0\ufe0f Obstacles plac\u00e9s \u2014 \u00e0 toi de tracer les routes !','win');
+      flash('🗺️ Nouvelle carte — à toi de tracer les rails !','win');
       draw();autosave();
-      return;
+      return true;
     }
     flash('Trop d\u2019obstacles ici, r\u00e9essaie ou r\u00e9duis le curseur','fail');
+    return false;
   }
   function dirTo(r,c,nr,nc){
     if(nr<r)return 0; if(nr>r)return 2; if(nc>c)return 1; return 3;
@@ -1539,14 +1793,126 @@
     return allOk;
   }
 
-  document.getElementById('gen-obst').onclick=()=>{if(running)return;dailyDate=null;generateObstacles();syncScenarioUI();};
-  eraseBtn.onclick=()=>{eraseMode=!eraseMode;eraseBtn.style.outline=eraseMode?'2px solid var(--accent)':'';};
-  document.getElementById('clear').onclick=()=>{if(running)return;
-    const hasContent=grid.some(row=>row.some(Boolean))||obstacles.some(row=>row.some(Boolean))||pickups.length>0;
-    if(hasContent)pushUndo();
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){grid[r][c]=null;obstacles[r][c]=null;}
+  // ============== AVENTURE : chargement, progression, écrans ==============
+  const levelUnlocked=i=>i===0||(loadAdv().s[LEVELS[i-1].id]||0)>0;
+  const OBST_EMO={'^':['\u26f0\ufe0f','\ud83c\udfd4\ufe0f'],'T':['\ud83c\udf32','\ud83c\udf33'],'h':['\ud83c\udfe1','\ud83c\udfe0']};
+  function loadLevel(id){
+    const L=LEVEL_BY_ID[id];if(!L||running)return;
+    level=L;scenario=L.scen||'classic';dailyDate=null;
+    resizeBoard(L.map.length,L.map[0].length);
+    CARS.forEach(c=>{c.start=null;c.end=null;c.via=null;});
     pickups=[];
-    flash('',null);draw();autosave();};
+    L.map.forEach((row,r)=>[...row].forEach((ch,c)=>{
+      if(OBST_EMO[ch])obstacles[r][c]=OBST_EMO[ch][(r*3+c)%2];
+      else if(ch==='~')water[r][c]=true;
+      else if('123'.includes(ch))CARS[+ch-1].start={r,c};
+      else if('abc'.includes(ch))CARS['abc'.indexOf(ch)].end={r,c};
+      else if('xyz'.includes(ch))CARS['xyz'.indexOf(ch)].via={r,c};
+      else if(ch==='w')pickups.push({r,c});
+    }));
+    (L.fixed||[]).forEach(f=>{const [r,c,code]=f.split(',');const t=parseTile(code);t.fixed=true;grid[+r][+c]=t;});
+    nTrains=L.trains;nWagons=Math.max(1,L.wagons||1);bridgeMax=L.bridges||0;
+    undoStack.length=0;updateUndoBtn();
+    syncTrainsUI();syncWagonsUI();
+    const hb=document.getElementById('m-hint');hb.hidden=true;
+    document.getElementById('m-hint-btn').hidden=false;
+    syncScenarioUI();clearBooms();draw();autosave();
+    ['welcome','levels','result'].forEach(m=>document.getElementById(m).classList.remove('open'));
+    flash(`🗺️ Niveau ${L.id} : ${L.title}`,'win');
+  }
+  function showMission(){
+    const m=document.getElementById('mission');if(!m)return;
+    if(!level){m.hidden=true;return;}
+    m.hidden=false;
+    document.getElementById('m-title').textContent=`${level.id} · ${level.title}`;
+    document.getElementById('m-text').innerHTML=level.intro;   // texte du jeu (pas de donnée externe)
+    document.getElementById('m-hint').innerHTML='💡 '+level.hint;
+  }
+  document.getElementById('m-hint-btn').onclick=()=>{
+    document.getElementById('m-hint').hidden=false;document.getElementById('m-hint-btn').hidden=true;};
+  function advSummary(){
+    const a=loadAdv();let st=0,done=0;
+    LEVELS.forEach(L=>{const n=a.s[L.id]||0;st+=n;if(n)done++;});
+    return {st,done,max:LEVELS.length*3};
+  }
+  function renderLevels(){
+    const box=document.getElementById('levels-list');box.innerHTML='';
+    const a=loadAdv();
+    const nextIdx=LEVELS.findIndex(L=>!a.s[L.id]);
+    CHAPTERS.forEach((name,ch)=>{
+      const sec=document.createElement('div');
+      const t=document.createElement('div');t.className='ch-title';t.textContent=`Chapitre ${ch+1} — ${name}`;
+      const row=document.createElement('div');row.className='lv-row';
+      LEVELS.filter(L=>L.ch===ch).forEach(L=>{
+        const b=document.createElement('button');b.className='lv-btn';
+        const n=a.s[L.id]||0, open=levelUnlocked(L.idx);
+        if(n)b.classList.add('done');
+        if(L.idx===nextIdx&&open)b.classList.add('next');
+        b.disabled=!open;
+        b.innerHTML=`<span>${open?L.id:'🔒'}</span><span class="st">${'⭐'.repeat(n)+'☆'.repeat(3-n)}</span><small></small>`;
+        b.querySelector('small').textContent=L.title;
+        b.onclick=()=>loadLevel(L.id);
+        row.appendChild(b);
+      });
+      sec.appendChild(t);sec.appendChild(row);box.appendChild(sec);
+    });
+  }
+  function openLevels(){if(running)return;renderLevels();document.getElementById('levels').classList.add('open');}
+  document.getElementById('levels-close').onclick=()=>document.getElementById('levels').classList.remove('open');
+  document.getElementById('levels').onclick=e=>{if(e.target.id==='levels')e.target.classList.remove('open');};
+  document.getElementById('w-adv').onclick=()=>{
+    document.getElementById('welcome').classList.remove('open');openLevels();};
+  function refreshAdvInfo(){
+    const {st,done,max}=advSummary();
+    document.getElementById('adv-info').textContent=
+      `${LEVELS.length} niveaux à débloquer`+(done?` · ${done} réussi${done>1?'s':''} · ⭐ ${st}/${max}`:'');
+  }
+  // ---- écran de résultat ----
+  function showResult(title,stars,html,btns){
+    document.getElementById('r-title').textContent=title;
+    const se=document.getElementById('r-stars');se.innerHTML='';
+    if(stars!=null)for(let i=0;i<3;i++){const sp=document.createElement('span');sp.textContent='⭐';
+      if(i>=stars)sp.className='off';sp.style.animationDelay=(0.15+i*0.18)+'s';se.appendChild(sp);}
+    document.getElementById('r-text').innerHTML=html;
+    const bx=document.getElementById('r-btns');bx.innerHTML='';
+    btns.forEach(([label,fn,main])=>{const b=document.createElement('button');b.textContent=label;
+      if(main)b.className='main';b.onclick=()=>{document.getElementById('result').classList.remove('open');fn&&fn();};bx.appendChild(b);});
+    setTimeout(()=>document.getElementById('result').classList.add('open'),650);
+  }
+  document.getElementById('result').onclick=e=>{if(e.target.id==='result')e.target.classList.remove('open');};
+  // victoire en Aventure : étoiles selon le nombre de tuiles posées, progression enregistrée
+  function levelWin(){
+    const used=tileCount(), par=level.par;
+    const stars=used<=par?3:used<=par+3?2:1;
+    const a=loadAdv(), prev=a.s[level.id]||0, best=a.b[level.id];
+    a.s[level.id]=Math.max(prev,stars);
+    if(!best||used<best)a.b[level.id]=used;
+    saveAdv(a);
+    const nxt=LEVELS[level.idx+1];
+    const lines=`<b>${used}</b> tuile${used>1?'s':''} posée${used>1?'s':''} · 3 étoiles en <b>${par}</b>`+
+      (best&&used<best?`<br>🏅 Nouveau record (avant : ${best})`:'')+
+      (stars<3?`<br>Essaie avec moins de rails pour gagner plus d\u2019étoiles.`:'')+
+      (!nxt?`<br><br>🎉 <b>Tu as terminé l\u2019Aventure !</b>`:'');
+    const b=[];
+    if(nxt)b.push(['Niveau suivant ▶',()=>loadLevel(nxt.id),true]);
+    b.push(['↻ Rejouer ce niveau',null,!nxt]);
+    b.push(['🗺️ Tous les niveaux',openLevels]);
+    showResult(stars===3?'Parfait !':'Niveau réussi !',stars,lines,b);
+    draw();
+  }
+  document.getElementById('gen-obst').onclick=()=>{if(running)return;
+    if(level){openLevels();return;}
+    dailyDate=null;generateObstacles();syncScenarioUI();};
+  eraseBtn.onclick=()=>{eraseMode=!eraseMode;eraseBtn.style.outline=eraseMode?'2px solid var(--accent)':'';};
+  // Effacer : retire tous les rails posés, mais garde la carte (obstacles, gares, fleuve, wagons garés)
+  document.getElementById('clear').onclick=()=>{if(running)return;
+    if(!grid.some(row=>row.some(Boolean)))return;
+    pushUndo();
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      if(!(fixedAt&&fixedAt(r,c)))grid[r][c]=null;
+    }
+    SFX.erase();
+    flash('🗑️ Rails effacés (↩️ pour annuler)',null);draw();autosave();};
 
   function flash(t,cls){const m=document.getElementById('msg');m.textContent=t;m.className=cls||'';}
 
@@ -1561,7 +1927,7 @@
     const myToken=raceToken;
     setTimeout(()=>{
       if(myToken!==raceToken) return;   // course annulée -> on ne fait rien
-      if(paused){ resumeFn=cb; }
+      if(paused){ resumeQueue.push(cb); }
       else { cb(); }
     }, ms);
   }
@@ -1592,7 +1958,7 @@
     paused=!paused;
     pauseBtn.textContent=paused?'▶ Reprendre':'⏸ Pause';
     flash(paused?'⏸ En pause':'Les trains roulent…', null);
-    if(!paused && resumeFn){ const f=resumeFn; resumeFn=null; f(); }
+    if(!paused && resumeQueue.length){ const q=resumeQueue; resumeQueue=[]; q.forEach(f=>f()); }
   };
 
   // Bouton STOP : arrête tout, remet les voitures au départ et réinitialise l'affichage.
@@ -1600,16 +1966,15 @@
   stopBtn.onclick=()=>{
     if(!running)return;
     raceToken++;
-    running=false;paused=false;resumeFn=null;
+    running=false;paused=false;resumeQueue=[];
+    restoreRaceSwaps();raceXPointer=null;
     pauseBtn.disabled=true;pauseBtn.textContent='⏸ Pause';
     stopBtn.disabled=true;
     // cache tous les segments (loco + wagons), retire les états
     allSegments().forEach(el=>{
       el.classList.remove('crashed');
       el.style.display='none';
-      const body=el.querySelector('.body');
-      body.style.transition='transform .2s ease';
-      body.style.transform='';
+      el.dataset.ang='';
     });
     clearBooms();
     if(pendingRelayout)relayout(); else draw();
@@ -1620,8 +1985,16 @@
 
   const step1=()=>TS+1;
   // 🚗 pointe vers la gauche (Ouest) par défaut.
-  const carTransform={3:'rotate(0deg)',1:'scaleX(-1)',0:'scaleX(-1) rotate(-90deg)',2:'rotate(-90deg)'};
 
+  function startDir(car){
+    const g=grid[car.start.r]&&grid[car.start.r][car.start.c];if(!g)return 1;
+    for(const d of openDirs(g)){
+      const nr=car.start.r+DR[d],nc=car.start.c+DC[d];
+      if(nr<0||nr>=ROWS||nc<0||nc>=COLS)continue;
+      const n=grid[nr][nc];if(n&&openDirs(n).includes(OPP[d]))return d;
+    }
+    return openDirs(g)[0];
+  }
   function clearBooms(){
     document.querySelectorAll('.boom, .debris, .puff').forEach(b=>b.remove());
     document.querySelectorAll('.cell.deadend-flash').forEach(c=>c.classList.remove('deadend-flash'));
@@ -1661,7 +2034,7 @@
   function runRace(){
     if(activeCars().some(c=>!c.start||!c.end)){
       flash('Place les gares : clique sur 🎲 Nouvelle carte','fail');return;}
-    running=true;paused=false;resumeFn=null;
+    running=true;paused=false;resumeQueue=[];
     raceToken++;
     pauseBtn.disabled=false;pauseBtn.textContent='⏸ Pause';
     stopBtn.disabled=false;
@@ -1671,19 +2044,21 @@
     clearBooms();
     draw();
     const s=step1();
-    function endRace(){ running=false; paused=false; resumeFn=null;
+    function endRace(){ running=false; paused=false; resumeQueue=[];
       raceXPointer=null;
+      restoreRaceSwaps();
       document.querySelectorAll('.live-switch').forEach(e=>e.classList.remove('live-switch'));
       // les wagons garés réapparaissent (la course travaille sur une copie)
       pickups.forEach(p=>{
         const el=cells[p.r]&&cells[p.r][p.c];
-        if(el&&!el.querySelector('.pickup'))el.insertAdjacentHTML('beforeend','<span class="pickup">🚃</span>');
+        if(el&&!el.querySelector('.pickup'))el.insertAdjacentHTML('beforeend',pickupHTML(p.r,p.c));
       });
       pauseBtn.disabled=true; pauseBtn.textContent='⏸ Pause';
       stopBtn.disabled=true;
       if(pendingRelayout)relayout(); }
     const xPointer={};
     raceXPointer=xPointer;
+    snapRaceSwaps();
     // surligne les aiguillages pilotables (T/Y) pendant la course
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)
       if(grid[r][c]&&hasAlternance(grid[r][c].type))cells[r][c].classList.add('live-switch');
@@ -1721,7 +2096,7 @@
       const t=trainEls[car.id];
       t.loco.classList.remove('crashed');
       t.loco.dataset.pos='';
-      t.loco.querySelector('.body').style.transform=carTransform[1];
+      t.loco.dataset.ang='';setDir(t.loco,startDir(car));
       t.loco.style.display='flex';
       t.loco.style.transform=`translate(${car.start.c*s}px,${car.start.r*s}px)`;
       t.wagons.forEach(w=>{w.classList.remove('crashed');w.style.display='none';w.dataset.shown='0';
@@ -1808,8 +2183,12 @@
             return flash(`🚃 Tous les trains sont rentrés… mais il reste ${livePickups.size} wagon(s) à ramasser ! Réessaie.`,'fail');
           }
           confetti();SFX.win();
+          if(level){flash(`🏁 Bravo ! Niveau ${level.id} réussi !`,'win');levelWin();return;}
           if(scenario==='collect'){
-            return flash(`🏁 Bravo ! ${pickups.length} wagons ramassés et tous les trains à quai !`+dailyWin('⭐⭐⭐'),'win');
+            const dw=dailyWin('⭐⭐⭐');
+            showResult('Bravo !',null,`Les <b>${pickups.length}</b> wagons sont ramassés et tous les trains sont à quai.`+(dw?`<br>${dw.replace(/^ · /,'')}`:''),
+              [['🎲 Nouvelle carte',()=>{dailyDate=null;generateObstacles();syncScenarioUI();},true],['Continuer',null]]);
+            return flash(`🏁 Bravo ! ${pickups.length} wagons ramassés et tous les trains à quai !`+dw,'win');
           }
           const minTiles=activeCars().reduce((a,car)=>{
             if(scenario==='via'&&car.via)
@@ -1822,9 +2201,14 @@
             if(used<=Math.ceil(minTiles*1.15))stars='⭐⭐⭐';
             else if(used<=Math.ceil(minTiles*1.5))stars='⭐⭐';
           }
-          return flash(`🏁 Bravo ! Tous les trains sont arrivés ! ${stars} (${used} tuiles)`+dailyWin(stars),'win');
+          const dw=dailyWin(stars);
+          showResult('Tous à quai !',stars.length,`<b>${used}</b> tuiles posées (le plus court possible : environ <b>${minTiles}</b>)`+(dw?`<br>${dw.replace(/^ · /,'')}`:''),
+            [['🎲 Nouvelle carte',()=>{dailyDate=null;generateObstacles();syncScenarioUI();},true],['Continuer',null]]);
+          return flash(`🏁 Bravo ! Tous les trains sont arrivés ! ${stars} (${used} tuiles)`+dw,'win');
         }
-        if(arrived>0){confetti();SFX.win();return flash(`🏁 ${arrived} train(s) arrivé(s), ${lost} détruit(s).`,'win');}
+        if(arrived>0){
+          if(level){SFX.fail();return flash(`🚧 ${arrived} train(s) arrivé(s), ${lost} perdu(s) : tous les trains doivent arriver. Réessaie !`,'fail');}
+          confetti();SFX.win();return flash(`🏁 ${arrived} train(s) arrivé(s), ${lost} détruit(s).`,'win');}
         lightning();SFX.fail();return flash('⚡ Aucun train n\u2019a atteint sa gare.','fail');
       }
       wait(1, tick);
@@ -1839,7 +2223,7 @@
         st.loco.dataset.pos=h.r+','+h.c;
         st.loco.style.transform=`translate(${h.c*s}px,${h.r*s}px)`;
         if(moved)puff(h.r,h.c);
-        st.loco.querySelector('.body').style.transform=carTransform[h.d]||'';
+        setDir(st.loco,h.d);
       }else{
         st.loco.style.display='none';
       }
@@ -1853,6 +2237,7 @@
             const prev=el.style.transition;
             el.style.transition='none';
             el.style.transform=`translate(${seg.c*s}px,${seg.r*s}px)`;
+            el.dataset.ang='';
             el.style.display='flex';
             el.dataset.shown='1';
             // force le reflow puis restaure la transition
@@ -1861,7 +2246,7 @@
           }else{
             el.style.transform=`translate(${seg.c*s}px,${seg.r*s}px)`;
           }
-          el.querySelector('.body').style.transform=carTransform[seg.d]||'';
+          setDir(el,seg.d);
         }else{
           el.style.display='none';
           el.dataset.shown='0';
@@ -2028,6 +2413,16 @@
     wait(0.85, tick);
   }
 
+  if(/[?&]test\b/.test(location.search)){
+    window.MecaTest={
+      loadLevel, levels:LEVELS,
+      place(list){list.forEach(([r,c,code])=>{const t=parseTile(code);if(t)grid[r][c]=t;});draw();},
+      swap(r,c){const g=grid[r][c];if(g)g.swap=!g.swap;draw();},
+      go(){runRace();}, msg:()=>document.getElementById('msg').textContent,
+      tiles:()=>tileCount(), adv:()=>loadAdv(), running:()=>running,
+      setSpeed(m){speedMult=m;updateCarSpeed();}
+    };
+  }
   const relayout=()=>{
     if(running){pendingRelayout=true;return;}   // pendant la course, TS est figé (sprites calés dessus)
     pendingRelayout=false;

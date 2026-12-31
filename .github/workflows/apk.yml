@@ -1,5 +1,5 @@
 name: Construire l'APK
-# Relance : 2026-12-31 (secrets de signature ajoutés)
+# Relance : 2026-12-31 (erreur passagère de téléchargement Gradle)
 
 on:
   push:

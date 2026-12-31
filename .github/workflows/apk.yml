@@ -1,4 +1,5 @@
 name: Construire l'APK
+# Relance : 2026-12-31 (secrets de signature ajoutés)
 
 on:
   push:

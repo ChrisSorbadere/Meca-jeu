@@ -2,6 +2,7 @@
 
 ## À retenir
 (10 lignes max, les plus importantes en haut)
+- [2026-12-31] Style « jouet en bois » choisi par Chris (voir DESIGN.md) — Faire plutôt : toute nouvelle pièce visuelle dans ce style, via les variables `--c-*`.
 - [2026-12-31] APK (Capacitor embarqué) + version web à la racine : `tools/web.mjs` recopie l'appli dans `www/` — Faire plutôt : à chaque version, incrémenter ensemble `MECA_VERSION` (index.html), `version.json`, `package.json` et `CACHE` (sw.js) ; « natif » de version.json au plus bas (1).
 - [2026-12-31] Clé de signature propre au jeu (alias « mecajeu »), dans les secrets GitHub — Faire plutôt : ne jamais la régénérer, sinon l'APK ne s'installe plus par-dessus.
 - [2026-12-31] Toutes les applis de Chris partagent la même adresse web — Faire plutôt : dans `sw.js`, ne supprimer que les caches `meca-…`.
@@ -11,6 +12,8 @@
 
 ## Pièges rencontrés
 (entrées datées, la plus récente en haut)
+- [2026-12-31] Icônes Lucide : extraire le contenu APRÈS la balise <svg ...> d'ouverture (sinon svg imbriqué non fermé qui avale le texte des boutons).
+- [2026-12-31] Depuis l'Aventure, l'accueil reprenait la taille du niveau (7×7) pour une partie libre : présélection classique 10×10.
 - [2026-12-31] Train bloqué juste devant sa gare B sans rail (Chris croyait qu'il était arrivé) : la gare d'arrivée accueille désormais le train sans rail ; le message de fin rappelle la cause des échecs.
 - [2026-12-31] Pause : une seule action en attente était gardée, l'explosion d'une collision pouvait se perdre. Corrigé par une file d'attente (`resumeQueue`).
 - [2026-12-31] Les lacs 🌊 (obstacles) se confondaient avec le fleuve : remplacés par des villages.

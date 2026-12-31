@@ -250,7 +250,7 @@
   .ptile svg{width:100%;flex:1;min-height:0}
   .pt-label{font-size:9px;text-align:center;color:var(--muted);padding:2px 0;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  .tools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  .tools{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
   .tools button{font-size:10px;padding:9px 2px}
   .tools button:disabled{opacity:.4;cursor:default}
   /* Modale Circuits */
@@ -515,6 +515,21 @@
   .ico-btn{width:40px;min-height:40px;padding:0;display:grid;place-items:center;flex:none}
   .ico-btn svg.i{width:18px;height:18px}
   .m-btn svg.i{width:14px;height:14px;vertical-align:-2px}
+
+  /* --- pioche --- */
+  #pioche{position:relative}
+  #pioche[hidden]{display:none}
+  #pioche.actif{outline:3px solid var(--c-vert);outline-offset:-3px}
+  .pk-n{position:absolute;top:3px;right:4px;min-width:16px;height:16px;border-radius:8px;background:var(--c-rouge,#d9483b);color:#fff;
+    font:700 10px/16px Fredoka,sans-serif;text-align:center}
+  #pioche:disabled .pk-n{background:#a99}
+  body.mode-pioche .cell.obstacle{cursor:crosshair}
+  body.mode-pioche .cell.obstacle>svg{animation:vise .8s ease-in-out infinite alternate}
+  @keyframes vise{from{transform:scale(1)}to{transform:scale(.9) rotate(-4deg)}}
+  .poussiere{position:absolute;inset:0;z-index:7;pointer-events:none;border-radius:50%;
+    background:radial-gradient(circle,rgba(200,170,120,.9) 0 30%,rgba(200,170,120,0) 70%);animation:poussiere .6s ease-out forwards}
+  @keyframes poussiere{from{transform:scale(.4);opacity:1}to{transform:scale(1.8);opacity:0}}
+  @media (prefers-reduced-motion:reduce){body.mode-pioche .cell.obstacle>svg,.poussiere{animation:none}}
   /* --- ambiances des chapitres --- */
   body[data-amb="nuit"]{--c-tapis:#3d5378;--c-tapis2:#34496b}
   body[data-amb="nuit"] .cell{background-image:radial-gradient(rgba(255,255,255,.22) .8px,transparent 1.4px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08)}
@@ -585,6 +600,7 @@
       <button id="undo" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></svg>Annuler</button>
       <button id="gen-obst"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <rect width="12" height="12" x="2" y="10" rx="2" ry="2" /> <path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" /> <path d="M6 18h.01" /> <path d="M10 14h.01" /> <path d="M15 6h.01" /> <path d="M18 9h.01" /></svg><span>Nouvelle carte</span></button>
       <button id="erase"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" /> <path d="m5.082 11.09 8.828 8.828" /></svg>Gomme</button>
+      <button id="pioche" aria-label="Pioche : enlever un obstacle"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.531 12.469 6.619 20.38a1 1 0 1 1-3-3l7.912-7.912" /> <path d="M15.686 4.314A12.5 12.5 0 0 0 5.461 2.958 1 1 0 0 0 5.58 4.71a22 22 0 0 1 6.318 3.393" /> <path d="M17.7 3.7a1 1 0 0 0-1.4 0l-4.6 4.6a1 1 0 0 0 0 1.4l2.6 2.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z" /> <path d="M19.686 8.314a12.501 12.501 0 0 1 1.356 10.225 1 1 0 0 1-1.751-.119 22 22 0 0 0-3.393-6.319" /></svg>Pioche<b id="pioche-n" class="pk-n">3</b></button>
       <button id="clear"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>Effacer</button>
       <button id="save"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg>Circuits</button>
     </div>
@@ -611,7 +627,7 @@
     </div>
     <div class="maj-row"><span>Version <b id="app-version"></b></span><button id="maj-btn" class="maj-btn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></svg><span>Rechercher une mise à jour</span></button></div>
     <details class="help"><summary><svg class="i" viewBox="0 0 24 24" aria-hidden="true"> <circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" /></svg> Comment jouer</summary>
-    <p class="hint">🚂 <b>rouge</b> A1→B1 &nbsp;•&nbsp; 🚂 <b>bleu</b> A2→B2 &nbsp;•&nbsp; 🚂 <b>jaune</b> A3→B3. <b>Obstacles</b> place les gares, <b>à toi de tracer les rails</b>. <b>Glisse le doigt</b> pour tracer une voie (droites, virages, ponts, croisements automatiques) • <b>Touche</b> : poser la tuile choisie • <b>Re-touche</b> : pivoter • <b>Appui long</b> : basculer la flèche verte d'un aiguillage T/Y • <b>↩️</b> : annuler. <b>Pendant la course</b>, touche un aiguillage T/Y (surligné ✨) pour basculer sa flèche verte ! Chaque train = loco + wagons (réglables 1→5). Évite les collisions 💥 — <b>les épaves bloquent la voie</b> ! Moins de tuiles = plus d'étoiles ⭐. <b>📅</b> un défi du jour identique pour tous, sur l'accueil. <b>🔊</b> : son. <b>🏠</b> : accueil — <b>🗺️ Aventure</b> (niveaux à débloquer, ⭐ selon le nombre de rails), défi du jour, parties libres (fleuve 🌊, gare C 🟠, collecte 🚃) et taille de carte. <b>🗑️ Effacer</b> retire tes rails mais garde la carte. Les rails à point gris sont fixes.<br><small>Icône : Twemoji (CC-BY 4.0)</small></p></details>
+    <p class="hint">🚂 <b>rouge</b> A1→B1 &nbsp;•&nbsp; 🚂 <b>bleu</b> A2→B2 &nbsp;•&nbsp; 🚂 <b>jaune</b> A3→B3. <b>Obstacles</b> place les gares, <b>à toi de tracer les rails</b>. <b>Pioche</b> : enlève jusqu\u2019à 3 obstacles par carte, chacun coûte 3 tuiles au score. <b>Glisse le doigt</b> pour tracer une voie (droites, virages, ponts, croisements automatiques) • <b>Touche</b> : poser la tuile choisie • <b>Re-touche</b> : pivoter • <b>Appui long</b> : basculer la flèche verte d'un aiguillage T/Y • <b>↩️</b> : annuler. <b>Pendant la course</b>, touche un aiguillage T/Y (surligné ✨) pour basculer sa flèche verte ! Chaque train = loco + wagons (réglables 1→5). Évite les collisions 💥 — <b>les épaves bloquent la voie</b> ! Moins de tuiles = plus d'étoiles ⭐. <b>📅</b> un défi du jour identique pour tous, sur l'accueil. <b>🔊</b> : son. <b>🏠</b> : accueil — <b>🗺️ Aventure</b> (niveaux à débloquer, ⭐ selon le nombre de rails), défi du jour, parties libres (fleuve 🌊, gare C 🟠, collecte 🚃) et taille de carte. <b>🗑️ Effacer</b> retire tes rails mais garde la carte. Les rails à point gris sont fixes.<br><small>Icône : Twemoji (CC-BY 4.0)</small></p></details>
   </div>
 
   <!-- Modale Circuits -->
@@ -719,7 +735,7 @@
 
 <script src="capacitor.js"></script>
 <script>window.ICO={"pencil": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" /></svg>", "share-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"18\" cy=\"5\" r=\"3\" /> <circle cx=\"6\" cy=\"12\" r=\"3\" /> <circle cx=\"18\" cy=\"19\" r=\"3\" /> <line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\" /> <line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\" /></svg>", "music": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18V5l12-2v13\" /> <circle cx=\"6\" cy=\"18\" r=\"3\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" /></svg>", "music-off": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9 18V5l12-2v13\" /> <circle cx=\"6\" cy=\"18\" r=\"3\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" /> <path d=\"M2 2l20 20\" /></svg>", "house": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" /></svg>", "volume-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z\" /> <path d=\"M16 9a5 5 0 0 1 0 6\" /> <path d=\"M19.364 18.364a9 9 0 0 0 0-12.728\" /></svg>", "volume-x": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z\" /> <path d=\"m16.5 14.5 5-5\" /> <path d=\"m16.5 9.5 5 5\" /></svg>", "undo-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M9 14 4 9l5-5\" /> <path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11\" /></svg>", "map": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\" /> <path d=\"M15 5.764v15\" /> <path d=\"M9 3.236v15\" /></svg>", "eraser": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21\" /> <path d=\"m5.082 11.09 8.828 8.828\" /></svg>", "trash-2": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" /></svg>", "save": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\" /> <path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7\" /> <path d=\"M7 3v4a1 1 0 0 0 1 1h7\" /></svg>", "play": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" /></svg>", "pause": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /> <rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /></svg>", "square": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /></svg>", "dices": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect width=\"12\" height=\"12\" x=\"2\" y=\"10\" rx=\"2\" ry=\"2\" /> <path d=\"m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6\" /> <path d=\"M6 18h.01\" /> <path d=\"M10 14h.01\" /> <path d=\"M15 6h.01\" /> <path d=\"M18 9h.01\" /></svg>", "circle-help": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" /></svg>", "refresh-cw": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\" /> <path d=\"M21 3v5h-5\" /> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\" /> <path d=\"M8 16H3v5\" /></svg>", "lightbulb": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" /></svg>", "x": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" /></svg>", "lock": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" /></svg>", "chevron-right": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"m9 18 6-6-6-6\" /></svg>", "rotate-ccw": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"> <path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /></svg>", "snail": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 13a6 6 0 1 0 12 0 4 4 0 1 0-8 0 2 2 0 0 0 4 0\" /> <circle cx=\"10\" cy=\"13\" r=\"8\" /> <path d=\"M2 21h12c4.4 0 8-3.6 8-8V7a2 2 0 1 0-4 0v6\" /> <path d=\"m18 3 1.1 2.2\" /> <path d=\"m22 3-1.1 2.2\" /></svg>", "rabbit": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 16a3 3 0 0 1 2.24 5\" /> <path d=\"M18 12h.01\" /> <path d=\"M18 21h-8a4 4 0 0 1-4-4 7 7 0 0 1 7-7h.2L9.6 6.4a1 1 0 1 1 2.8-2.8L15.8 7h.2c3.3 0 6 2.7 6 6v1a2 2 0 0 1-2 2h-1a3 3 0 0 0-3 3\" /> <path d=\"M20 8.54V4a2 2 0 1 0-4 0v3\" /> <path d=\"M7.612 12.524a3 3 0 1 0-1.6 4.3\" /></svg>", "train-front": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /> <path d=\"m9 15-1-1\" /> <path d=\"m15 15 1-1\" /> <path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /> <path d=\"m8 19-2 3\" /> <path d=\"m16 19 2 3\" /></svg>", "train-track": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 17 17 2\" /> <path d=\"m2 14 8 8\" /> <path d=\"m5 11 8 8\" /> <path d=\"m8 8 8 8\" /> <path d=\"m11 5 8 8\" /> <path d=\"m14 2 8 8\" /> <path d=\"M7 22 22 7\" /></svg>", "flag": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528\" /></svg>", "calendar-days": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" /></svg>", "waves": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 12q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 19q2.5 2 5 0t5 0 5 0 5 0\" /> <path d=\"M2 5q2.5 2 5 0t5 0 5 0 5 0\" /></svg>", "map-pin": "<svg class=\"i\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /> <circle cx=\"12\" cy=\"10\" r=\"3\" /></svg>"};</script>
-<script>window.MECA_VERSION='2.6.0';</script>
+<script>window.MECA_VERSION='2.6.1';</script>
 <script>
 (function(){
   const VERSION=window.MECA_VERSION;
@@ -880,6 +896,9 @@
   const hasAlternance=t=>t in ALT_IN;
 
   let selectedType='straight', eraseMode=false, running=false;
+  // pioche : enlever un obstacle (parties libres et défi du jour), chaque coup coûte des tuiles au score
+  const PIOCHE_MAX=3, PIOCHE_COUT=3;
+  let piocheMode=false, piochesUsed=0;
   let speedMult=1;
   let paused=false;
   let resumeQueue=[];   // actions en attente pendant la pause (toutes rejouées à la reprise)
@@ -1110,7 +1129,7 @@
     const d=document.createElement('div');
     d.className='ptile'+(t===selectedType?' active':'');
     d.innerHTML=tileSVG(t,0,null)+`<div class="pt-label">${TYPES[t].name}</div>`;
-    d.onclick=()=>{selectedType=t;eraseMode=false;eraseBtn.style.outline='';
+    d.onclick=()=>{selectedType=t;eraseMode=false;eraseBtn.style.outline='';setPiocheMode(false);
       document.querySelectorAll('.ptile').forEach(x=>x.classList.remove('active'));
       d.classList.add('active');};
     palette.appendChild(d);
@@ -1128,6 +1147,7 @@
     return Object.keys(TYPES).filter(t=>t!=='bridge'||scenario==='river');
   }
   function syncScenarioUI(){
+    syncPioche();
     setAmbiance(level?AMBS[level.ch]||'printemps':'printemps');
     const allowed=allowedTypes();
     Object.keys(TYPES).forEach(t=>{ptileEls[t].style.display=allowed.includes(t)?'':'none';});
@@ -1275,6 +1295,7 @@
   }
 
   function cellClick(r,c){
+    if(piocheMode){piocher(r,c);return;}
     if(obstacles[r][c])return;            // case obstacle : interdite
     if(eraseMode && !grid[r][c])return;   // rien à gommer : pas d'état empilé
     const cur=grid[r][c];
@@ -1585,6 +1606,7 @@
   board.addEventListener('pointerdown',e=>{
     if(running)return;
     if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(piocheMode)return;
     const p=dragCellAt(e.clientX,e.clientY);
     if(!p||obstacles[p.r][p.c])return;
     drag={path:[p],id:e.pointerId};
@@ -1653,7 +1675,7 @@
     });
     return JSON.stringify({g:cells.join('|'), o:obs.join('|'), wt, c:cars,
       n:nTrains, w:nWagons, sc:scenario, R:ROWS, C:COLS, bm:bridgeMax,
-      pk:pickups.map(p=>p.r+','+p.c).join(';'), dd:dailyDate, lv:level?level.id:null,
+      pk:pickups.map(p=>p.r+','+p.c).join(';'), pi:piochesUsed, dd:dailyDate, lv:level?level.id:null,
       lvc:level&&level.custom?JSON.stringify(level.perso):undefined, lvs:level&&level.custom?level.src:undefined});
   }
   function deserializeGrid(str){
@@ -1695,6 +1717,7 @@
     level=(data.lv&&LEVEL_BY_ID[data.lv])||null;
     if(data.lv==='perso'&&data.lvc){try{const P=cleanPerso(JSON.parse(data.lvc));if(P)level=persoToLevel(P,data.lvs==='test'?'test':'lien');}catch(e){}}
     bridgeMax=data.bm||0;
+    piochesUsed=Math.min(PIOCHE_MAX,Math.max(0,parseInt(data.pi,10)||0));
     // wagons à collecter
     pickups=[];
     if(data.pk){data.pk.split(';').forEach(s=>{
@@ -2208,6 +2231,7 @@
         }
         if(!viasOk)continue;
       }
+      if(!cheminsOk(tmp.map((c,i)=>({start:c.start,end:c.end,via:vias&&vias[i]})),obstSet))continue;
       // scénario 'collect' : semer des wagons à ramasser sur des cases libres et accessibles
       let newPickups=[];
       if(scenario==='collect'){
@@ -2228,7 +2252,7 @@
         if(newPickups.length<3)continue;   // trop peu de place : nouvelle tentative
       }
       pushUndo();
-      pickups=newPickups;
+      pickups=newPickups;piochesUsed=0;setPiocheMode(false);
       CARS.forEach((car,i)=>{
         if(i<nTrains){car.start=pairs[i].start;car.end=pairs[i].end;
           car.via=(vias&&vias[i])?vias[i]:null;}
@@ -2270,6 +2294,50 @@
   // Place des gares pour les trains actifs qui n'en ont pas (réactivation),
   // sur des cases libres (ni obstacle, ni rail, ni autre gare), chemin possible.
   // Ne touche pas au tracé existant. Renvoie false si pas de place.
+  // ---- pioche ----
+  function syncPioche(){
+    const b=document.getElementById('pioche');if(!b)return;
+    b.hidden=!!level;
+    const reste=PIOCHE_MAX-piochesUsed;
+    document.getElementById('pioche-n').textContent=reste;
+    b.disabled=reste<=0;
+    if(reste<=0||level)setPiocheMode(false);
+  }
+  function setPiocheMode(on){
+    piocheMode=on;document.body.classList.toggle('mode-pioche',on);
+    const b=document.getElementById('pioche');if(b)b.classList.toggle('actif',on);
+    if(on){eraseMode=false;eraseBtn.style.outline='';}
+  }
+  function piocher(r,c){
+    if(level||running)return;
+    if(water[r][c]){SFX.error();flash('🌊 L\u2019eau ne se pioche pas : il faut un pont.','fail');return;}
+    if(!obstacles[r][c]){SFX.error();flash('⛏️ Touche une montagne, une forêt ou un village à enlever.','fail');return;}
+    if(piochesUsed>=PIOCHE_MAX){setPiocheMode(false);return;}
+    pushUndo();
+    obstacles[r][c]=null;piochesUsed++;
+    setPiocheMode(false);
+    SFX.deadend();SFX.erase();
+    draw();syncPioche();autosave();
+    const el=cells[r]&&cells[r][c];
+    if(el){const d=document.createElement('span');d.className='poussiere';el.appendChild(d);setTimeout(()=>d.remove(),700);}
+    const reste=PIOCHE_MAX-piochesUsed;
+    flash(`⛏️ Obstacle enlevé : +${PIOCHE_COUT} tuiles au score · ${reste?`encore ${reste} coup${reste>1?'s':''}`:'plus de pioche'}`,null);
+  }
+  // chaque train garde un chemin possible, sans traverser les gares des autres trains
+  function cheminsOk(cars,base){
+    const st=new Set();cars.forEach(c=>[c.start,c.end,c.via].forEach(p=>p&&st.add(obKey(p.r,p.c))));
+    return cars.every(car=>{
+      const own=[car.start,car.via,car.end].filter(Boolean);
+      const bl=new Set([...base,...st]);own.forEach(p=>bl.delete(obKey(p.r,p.c)));
+      for(let i=0;i<own.length-1;i++)if(!reachAvoid(own[i],own[i+1],bl))return false;
+      return true;
+    });
+  }
+  function garesOk(){
+    const base=new Set();
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(obstacles[r][c]||(water[r][c]&&!bridgeMax))base.add(obKey(r,c));
+    return cheminsOk(activeCars().filter(c=>c.start&&c.end),base);
+  }
   function ensureGares(){
     const occupied=new Set();
     for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
@@ -2291,7 +2359,9 @@
         if(ks===ke||occupied.has(ks)||occupied.has(ke))continue;
         if(distM(s,e)<ROWS-2)continue;
         if(!bfsLen(s,e))continue;          // un chemin physique existe (hors obstacles)
-        car.start=s;car.end=e;occupied.add(ks);occupied.add(ke);placed=true;
+        car.start=s;car.end=e;
+        if(!garesOk()){car.start=null;car.end=null;continue;}   // ces gares bloqueraient un autre train
+        occupied.add(ks);occupied.add(ke);placed=true;
       }
       if(!placed)allOk=false;
     }
@@ -2317,7 +2387,7 @@
       else if(ch==='w')pickups.push({r,c});
     }));
     (L.fixed||[]).forEach(f=>{const [r,c,code]=f.split(',');const t=parseTile(code);t.fixed=true;grid[+r][+c]=t;});
-    nTrains=L.trains;nWagons=Math.max(1,L.wagons||1);bridgeMax=L.bridges||0;
+    nTrains=L.trains;nWagons=Math.max(1,L.wagons||1);bridgeMax=L.bridges||0;piochesUsed=0;setPiocheMode(false);
     undoStack.length=0;updateUndoBtn();
     syncTrainsUI();syncWagonsUI();
     const hb=document.getElementById('m-hint');hb.hidden=true;
@@ -2670,7 +2740,11 @@
   document.getElementById('gen-obst').onclick=()=>{if(running)return;
     if(level){if(level.custom)openEditor(level.perso);else openLevels();return;}
     dailyDate=null;generateObstacles();syncScenarioUI();};
-  eraseBtn.onclick=()=>{eraseMode=!eraseMode;eraseBtn.style.outline=eraseMode?'2px solid var(--accent)':'';};
+  eraseBtn.onclick=()=>{eraseMode=!eraseMode;eraseBtn.style.outline=eraseMode?'2px solid var(--accent)':'';if(eraseMode)setPiocheMode(false);};
+  document.getElementById('pioche').onclick=()=>{if(running||level)return;
+    if(piocheMode){setPiocheMode(false);return;}
+    if(piochesUsed>=PIOCHE_MAX)return;
+    setPiocheMode(true);flash(`⛏️ Touche l\u2019obstacle à enlever (coûte ${PIOCHE_COUT} tuiles au score)`,null);};
   // Effacer : retire tous les rails posés, mais garde la carte (obstacles, gares, fleuve, wagons garés)
   document.getElementById('clear').onclick=()=>{if(running)return;
     if(!grid.some(row=>row.some(Boolean)))return;
@@ -3012,9 +3086,11 @@
           }
           confetti();SFX.win();
           if(level){flash(`🏁 Bravo ! Niveau ${level.id} réussi !`,'win');levelWin();return;}
+          const pen=piochesUsed*PIOCHE_COUT, penTxt=piochesUsed?` · pioche ×${piochesUsed} (+${pen} tuiles)`:'';
           if(scenario==='collect'){
-            const dw=dailyWin('⭐⭐⭐');
-            showResult('Bravo !',null,`Les <b>${pickups.length}</b> wagons sont ramassés et tous les trains sont à quai.`+(dw?`<br>${dw.replace(/^ · /,'')}`:''),
+            const st=Math.max(1,3-piochesUsed);
+            const dw=dailyWin('⭐'.repeat(st));
+            showResult('Bravo !',piochesUsed?st:null,`Les <b>${pickups.length}</b> wagons sont ramassés et tous les trains sont à quai.`+(piochesUsed?`<br>⛏️ ${piochesUsed} coup${piochesUsed>1?'s':''} de pioche : une étoile de moins par coup.`:'')+(dw?`<br>${dw.replace(/^ · /,'')}`:''),
               [['🎲 Nouvelle carte',()=>{dailyDate=null;generateObstacles();syncScenarioUI();},true],['Continuer',null]]);
             return flash(`🏁 Bravo ! ${pickups.length} wagons ramassés et tous les trains à quai !`+dw,'win');
           }
@@ -3023,16 +3099,17 @@
               return a+(bfsLen(car.start,car.via)||0)+(bfsLen(car.via,car.end)||0)-1;
             return a+(bfsLen(car.start,car.end)||0);
           },0);
-          const used=tileCount();
+          const used=tileCount(), score=used+pen;
           let stars='⭐';
           if(minTiles>0){
-            if(used<=Math.ceil(minTiles*1.15))stars='⭐⭐⭐';
-            else if(used<=Math.ceil(minTiles*1.5))stars='⭐⭐';
+            if(score<=Math.ceil(minTiles*1.15))stars='⭐⭐⭐';
+            else if(score<=Math.ceil(minTiles*1.5))stars='⭐⭐';
           }
           const dw=dailyWin(stars);
-          showResult('Tous à quai !',stars.length,`<b>${used}</b> tuiles posées (le plus court possible : environ <b>${minTiles}</b>)`+(dw?`<br>${dw.replace(/^ · /,'')}`:''),
+          showResult('Tous à quai !',stars.length,`<b>${used}</b> tuiles posées`+(piochesUsed?` + <b>${pen}</b> de pioche (×${piochesUsed}) = <b>${score}</b>`:'')+
+            ` (le plus court possible : environ <b>${minTiles}</b>)`+(dw?`<br>${dw.replace(/^ · /,'')}`:''),
             [['🎲 Nouvelle carte',()=>{dailyDate=null;generateObstacles();syncScenarioUI();},true],['Continuer',null]]);
-          return flash(`🏁 Bravo ! Tous les trains sont arrivés ! ${stars} (${used} tuiles)`+dw,'win');
+          return flash(`🏁 Bravo ! Tous les trains sont arrivés ! ${stars} (${used} tuiles${penTxt})`+dw,'win');
         }
         if(arrived>0){
           const why=causes.length?` (${causes.join(' · ')})`:'';
@@ -3252,7 +3329,7 @@
   }
 
   if(/[?&]test\b/.test(location.search)){
-    window.MecaTest={
+    window.MecaTest={garesOk:()=>garesOk(),obst:()=>obstacles.flat().filter(Boolean).length,pioches:()=>piochesUsed,
       loadLevel, levels:LEVELS,
       place(list){list.forEach(([r,c,code])=>{const t=parseTile(code);if(t)grid[r][c]=t;});draw();},
       swap(r,c){const g=grid[r][c];if(g)g.swap=!g.swap;draw();},

@@ -13,6 +13,7 @@
 
 ## Pièges rencontrés
 (entrées datées, la plus récente en haut)
+- [2026-12-31] v2.6.1 : carte insoluble signalée par Chris (A1 enfermée, seule sortie par la gare A2). Cause : `ensureGares` (ajout d'un train sur une carte existante) ne vérifiait que le nouveau train. Corrigé avec `garesOk`/`cheminsOk` (tous les trains, gares des autres bloquantes), aussi appliqué à la fin du générateur. Ajout de la pioche (3 coups, +3 tuiles chacun, jamais en Aventure ni en niveau perso).
 - [2026-12-31] v2.5.0 : un niveau perso n'était pas restauré au rechargement (`cleanPerso` lisait des `const` déclarées après `loadAutosave()`, erreur avalée par le try) ; corrigé en déclarant `ED_TILES`/`MAP_OK` près de `LEVELS`, et `openSharedLink` lancé par `setTimeout(…,0)`.
 - [2026-12-31] Icônes Lucide : extraire le contenu APRÈS la balise <svg ...> d'ouverture (sinon svg imbriqué non fermé qui avale le texte des boutons).
 - [2026-12-31] Depuis l'Aventure, l'accueil reprenait la taille du niveau (7×7) pour une partie libre : présélection classique 10×10.

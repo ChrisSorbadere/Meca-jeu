@@ -457,7 +457,7 @@
   </div>
 
 <script src="capacitor.js"></script>
-<script>window.MECA_VERSION='2.1.0';</script>
+<script>window.MECA_VERSION='2.1.1';</script>
 <script>
 (function(){
   const VERSION=window.MECA_VERSION;
@@ -2092,6 +2092,7 @@
       if(grid[r][c]&&hasAlternance(grid[r][c].type))cells[r][c].classList.add('live-switch');
     // épaves : cases occupées par les trains détruits, infranchissables
     const wrecks=new Set();
+    const causes=[];   // raisons des échecs, rappelées dans le message de fin
     // cases réellement occupées par un train (loco + wagons sortis), avec direction
     function occCells(st){
       const out=[];
@@ -2235,9 +2236,11 @@
           return flash(`🏁 Bravo ! Tous les trains sont arrivés ! ${stars} (${used} tuiles)`+dw,'win');
         }
         if(arrived>0){
-          if(level){SFX.fail();return flash(`🚧 ${arrived} train(s) arrivé(s), ${lost} perdu(s) : tous les trains doivent arriver. Réessaie !`,'fail');}
-          confetti();SFX.win();return flash(`🏁 ${arrived} train(s) arrivé(s), ${lost} détruit(s).`,'win');}
-        lightning();SFX.fail();return flash('⚡ Aucun train n\u2019a atteint sa gare.','fail');
+          const why=causes.length?` (${causes.join(' · ')})`:'';
+          if(level){SFX.fail();return flash(`🚧 ${arrived} train(s) arrivé(s), ${lost} perdu(s)${why} : tous les trains doivent arriver. Réessaie !`,'fail');}
+          confetti();SFX.win();return flash(`🏁 ${arrived} train(s) arrivé(s), ${lost} détruit(s)${why}.`,'win');}
+        lightning();SFX.fail();
+        return flash('⚡ Aucun train n\u2019a atteint sa gare'+(causes.length?` — ${causes.join(' · ')}`:'.'),'fail');
       }
       wait(1, tick);
     }
@@ -2356,6 +2359,7 @@
         if(navigator.vibrate)navigator.vibrate(600);
       }
       flash(`${kind==='explode'?'💥':'🚨'} ${st.car.name} : ${msg}`,'fail');
+      causes.push(`${st.car.name} : ${msg}`);
     }
 
     function computeNext(st){
@@ -2366,7 +2370,9 @@
         const nr=st.r+DR[d], nc=st.c+DC[d];
         if(nr<0||nr>=ROWS||nc<0||nc>=COLS) return false;
         const next=grid[nr][nc];
-        return !!next && openDirs(next).includes(OPP[d]);
+        // sa propre gare d'arrivée accueille le train même sans rail posé dessus
+        if(!next) return st.viaDone && nr===st.car.end.r && nc===st.car.end.c;
+        return openDirs(next).includes(OPP[d]);
       };
       if(ROUTE[cell.type] && back!==-1){
         const relIn=(back - cell.rot + 4) % 4;
@@ -2436,6 +2442,7 @@
       SFX.boom(true);
       if(navigator.vibrate)navigator.vibrate(900);
       flash('💥 Collision entre trains !','fail');
+      causes.push(`collision ${a.car.name}–${b.car.name}`);
     }
 
     wait(0.85, tick);

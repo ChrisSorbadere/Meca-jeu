@@ -11,5 +11,6 @@
 
 ## Pièges rencontrés
 (entrées datées, la plus récente en haut)
+- [2026-12-31] Train bloqué juste devant sa gare B sans rail (Chris croyait qu'il était arrivé) : la gare d'arrivée accueille désormais le train sans rail ; le message de fin rappelle la cause des échecs.
 - [2026-12-31] Pause : une seule action en attente était gardée, l'explosion d'une collision pouvait se perdre. Corrigé par une file d'attente (`resumeQueue`).
 - [2026-12-31] Les lacs 🌊 (obstacles) se confondaient avec le fleuve : remplacés par des villages.

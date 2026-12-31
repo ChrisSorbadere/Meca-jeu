@@ -2,7 +2,7 @@
   "appId": "io.github.chrissorbadere.mecajeu",
   "appName": "Trains méca",
   "webDir": "www",
-  "backgroundColor": "#ebe7dd",
+  "backgroundColor": "#5aa648",
   "android": {
     "allowMixedContent": false
   },
